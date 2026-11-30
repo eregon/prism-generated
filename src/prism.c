@@ -7804,25 +7804,16 @@ parser_lex_magic_comment(pm_parser_t *parser, bool semantic_token_seen, bool acc
 static const uint32_t context_terminators[] = {
     [PM_CONTEXT_NONE] = 0,
     [PM_CONTEXT_BEGIN] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_BEGIN_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_BEGIN_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_BEGIN_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
+    [PM_CONTEXT_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
+    [PM_CONTEXT_RESCUE_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
+    [PM_CONTEXT_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_BLOCK_BRACES] = (1U << PM_TOKEN_BRACE_RIGHT),
     [PM_CONTEXT_BLOCK_KEYWORDS] = (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ENSURE),
-    [PM_CONTEXT_BLOCK_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_BLOCK_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_BLOCK_PARAMETERS] = (1U << PM_TOKEN_PIPE),
-    [PM_CONTEXT_BLOCK_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_CASE_WHEN] = (1U << PM_TOKEN_KEYWORD_WHEN) | (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_ELSE),
     [PM_CONTEXT_CASE_IN] = (1U << PM_TOKEN_KEYWORD_IN) | (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_ELSE),
     [PM_CONTEXT_CLASS] = (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ENSURE),
-    [PM_CONTEXT_CLASS_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_CLASS_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_CLASS_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_DEF] = (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ENSURE),
-    [PM_CONTEXT_DEF_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_DEF_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_DEF_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_DEF_PARAMS] = (1U << PM_TOKEN_EOF),
     [PM_CONTEXT_DEFINED] = (1U << PM_TOKEN_EOF),
     [PM_CONTEXT_DEFAULT_PARAMS] = (1U << PM_TOKEN_COMMA) | (1U << PM_TOKEN_PARENTHESIS_RIGHT),
@@ -7834,27 +7825,20 @@ static const uint32_t context_terminators[] = {
     [PM_CONTEXT_IF] = (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_ELSIF) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_LAMBDA_BRACES] = (1U << PM_TOKEN_BRACE_RIGHT),
     [PM_CONTEXT_LAMBDA_DO_END] = (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ENSURE),
-    [PM_CONTEXT_LAMBDA_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_LAMBDA_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_LAMBDA_PARAMETERS] = (1U << PM_TOKEN_PARENTHESIS_RIGHT),
-    [PM_CONTEXT_LAMBDA_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_LOOP_PREDICATE] = (1U << PM_TOKEN_KEYWORD_DO) | (1U << PM_TOKEN_KEYWORD_THEN),
     [PM_CONTEXT_MAIN] = (1U << PM_TOKEN_EOF),
     [PM_CONTEXT_MODULE] = (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ENSURE),
-    [PM_CONTEXT_MODULE_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_MODULE_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_MODULE_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_MULTI_TARGET] = (1U << PM_TOKEN_EOF),
     [PM_CONTEXT_PARENS] = (1U << PM_TOKEN_PARENTHESIS_RIGHT),
     [PM_CONTEXT_POSTEXE] = (1U << PM_TOKEN_BRACE_RIGHT),
     [PM_CONTEXT_PREDICATE] = (1U << PM_TOKEN_KEYWORD_THEN) | (1U << PM_TOKEN_NEWLINE) | (1U << PM_TOKEN_SEMICOLON),
     [PM_CONTEXT_PREEXE] = (1U << PM_TOKEN_BRACE_RIGHT),
-    [PM_CONTEXT_RESCUE_HEADER] = 0, /* parse_rescues consumes the clause delimiter */
+    /* A malformed header can also stop at the next clause or the closing end. */
+    [PM_CONTEXT_RESCUE_HEADER] = (1U << PM_TOKEN_NEWLINE) | (1U << PM_TOKEN_SEMICOLON) | (1U << PM_TOKEN_KEYWORD_THEN) |
+        (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_RESCUE_MODIFIER] = (1U << PM_TOKEN_EOF),
     [PM_CONTEXT_SCLASS] = (1U << PM_TOKEN_KEYWORD_END) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ENSURE),
-    [PM_CONTEXT_SCLASS_ENSURE] = (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_SCLASS_ELSE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_END),
-    [PM_CONTEXT_SCLASS_RESCUE] = (1U << PM_TOKEN_KEYWORD_ENSURE) | (1U << PM_TOKEN_KEYWORD_RESCUE) | (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_TERNARY] = (1U << PM_TOKEN_EOF),
     [PM_CONTEXT_UNLESS] = (1U << PM_TOKEN_KEYWORD_ELSE) | (1U << PM_TOKEN_KEYWORD_END),
     [PM_CONTEXT_UNTIL] = (1U << PM_TOKEN_KEYWORD_END),
@@ -7878,7 +7862,7 @@ context_top(const pm_parser_t *parser) {
 static pm_context_t
 context_recoverable(const pm_parser_t *parser, pm_token_t *token) {
     for (const pm_context_frame_t *frame = context_top(parser); frame->context != PM_CONTEXT_NONE; frame--) {
-        if (context_terminator(frame->context, token)) return frame->context;
+        if (!frame->scope_only && context_terminator(frame->context, token)) return frame->context;
     }
 
     return PM_CONTEXT_NONE;
@@ -7924,22 +7908,10 @@ context_def_p(const pm_context_frame_t *frame) {
         switch (frame->context) {
             case PM_CONTEXT_DEF:
             case PM_CONTEXT_DEF_PARAMS:
-            case PM_CONTEXT_DEF_ENSURE:
-            case PM_CONTEXT_DEF_RESCUE:
-            case PM_CONTEXT_DEF_ELSE:
                 return true;
             case PM_CONTEXT_CLASS:
-            case PM_CONTEXT_CLASS_ENSURE:
-            case PM_CONTEXT_CLASS_RESCUE:
-            case PM_CONTEXT_CLASS_ELSE:
             case PM_CONTEXT_MODULE:
-            case PM_CONTEXT_MODULE_ENSURE:
-            case PM_CONTEXT_MODULE_RESCUE:
-            case PM_CONTEXT_MODULE_ELSE:
             case PM_CONTEXT_SCLASS:
-            case PM_CONTEXT_SCLASS_ENSURE:
-            case PM_CONTEXT_SCLASS_RESCUE:
-            case PM_CONTEXT_SCLASS_ELSE:
                 return false;
             default:
                 break;
@@ -7953,24 +7925,16 @@ context_def_p(const pm_context_frame_t *frame) {
 static pm_string_t
 pm_context_string(pm_context_t context) {
 #define PM_CONTEXT_NAME(context_, name_) [PM_CONTEXT_##context_] = { (const uint8_t *) ("" name_), sizeof(name_) - 1 }
-#define PM_CONTEXT_CLAUSE_NAMES(context_) \
-    PM_CONTEXT_NAME(context_##_ELSE, "'else' clause"), \
-    PM_CONTEXT_NAME(context_##_ENSURE, "'ensure' clause"), \
-    PM_CONTEXT_NAME(context_##_RESCUE, "'rescue' clause")
 
     static const pm_string_t names[PM_CONTEXT_MAXIMUM] = {
         PM_CONTEXT_NAME(BEGIN, "begin statement"),
-        PM_CONTEXT_CLAUSE_NAMES(BEGIN),
         PM_CONTEXT_NAME(BLOCK_BRACES, "'{'..'}' block"),
         PM_CONTEXT_NAME(BLOCK_KEYWORDS, "'do'..'end' block"),
-        PM_CONTEXT_CLAUSE_NAMES(BLOCK),
         PM_CONTEXT_NAME(BLOCK_PARAMETERS, "'|'..'|' block parameter"),
         PM_CONTEXT_NAME(CASE_WHEN, "'when' clause"),
         PM_CONTEXT_NAME(CASE_IN, "'in' clause"),
         PM_CONTEXT_NAME(CLASS, "class definition"),
-        PM_CONTEXT_CLAUSE_NAMES(CLASS),
         PM_CONTEXT_NAME(DEF, "method definition"),
-        PM_CONTEXT_CLAUSE_NAMES(DEF),
         PM_CONTEXT_NAME(DEF_PARAMS, "method parameters"),
         PM_CONTEXT_NAME(DEFINED, "'defined?' expression"),
         PM_CONTEXT_NAME(DEFAULT_PARAMS, "parameter default value"),
@@ -7982,28 +7946,27 @@ pm_context_string(pm_context_t context) {
         PM_CONTEXT_NAME(IF, "if statement"),
         PM_CONTEXT_NAME(LAMBDA_BRACES, "'{'..'}' lambda block"),
         PM_CONTEXT_NAME(LAMBDA_DO_END, "'do'..'end' lambda block"),
-        PM_CONTEXT_CLAUSE_NAMES(LAMBDA),
         PM_CONTEXT_NAME(LAMBDA_PARAMETERS, "lambda parameters"),
         PM_CONTEXT_NAME(LOOP_PREDICATE, "loop predicate"),
         PM_CONTEXT_NAME(MAIN, "top level context"),
         PM_CONTEXT_NAME(MODULE, "module definition"),
-        PM_CONTEXT_CLAUSE_NAMES(MODULE),
         PM_CONTEXT_NAME(MULTI_TARGET, "multiple targets"),
         PM_CONTEXT_NAME(PARENS, "parentheses"),
         PM_CONTEXT_NAME(POSTEXE, "'END' block"),
         PM_CONTEXT_NAME(PREDICATE, "predicate"),
         PM_CONTEXT_NAME(PREEXE, "'BEGIN' block"),
         PM_CONTEXT_NAME(RESCUE_HEADER, "rescue clause header"),
+        PM_CONTEXT_NAME(RESCUE, "'rescue' clause"),
+        PM_CONTEXT_NAME(RESCUE_ELSE, "'else' clause"),
+        PM_CONTEXT_NAME(ENSURE, "'ensure' clause"),
         PM_CONTEXT_NAME(RESCUE_MODIFIER, "'rescue' clause"),
         PM_CONTEXT_NAME(SCLASS, "singleton class definition"),
-        PM_CONTEXT_CLAUSE_NAMES(SCLASS),
         PM_CONTEXT_NAME(TERNARY, "ternary expression"),
         PM_CONTEXT_NAME(UNLESS, "unless statement"),
         PM_CONTEXT_NAME(UNTIL, "until statement"),
         PM_CONTEXT_NAME(WHILE, "while statement"),
     };
 
-#undef PM_CONTEXT_CLAUSE_NAMES
 #undef PM_CONTEXT_NAME
 
     if (context <= PM_CONTEXT_NONE || context >= PM_CONTEXT_MAXIMUM) {
@@ -8972,23 +8935,12 @@ escape_write_unicode(pm_parser_t *parser, pm_buffer_t *buffer, const uint8_t fla
 static PRISM_INLINE void
 escape_write_byte_encoded(pm_parser_t *parser, pm_buffer_t *buffer, const uint8_t flags, uint8_t byte) {
     if (byte >= 0x80) {
-        if (parser->explicit_encoding != NULL && parser->explicit_encoding == PM_ENCODING_UTF_8_ENTRY && parser->encoding != PM_ENCODING_UTF_8_ENTRY) {
-            if (flags & PM_ESCAPE_FLAG_REGEXP) {
-                // In regexp context, suppress this error — the regexp encoding
-                // validation will produce a more specific error message.
-            } else {
-                pm_diagnostic_list_append_slice(
-                    &parser->metadata_arena,
-                    &parser->error_list,
-                    PM_TOKEN_START(parser, &parser->current),
-                    PM_TOKEN_LENGTH(&parser->current),
-                    PM_ERR_MIXED_ENCODING,
-                    pm_encoding_string(parser->encoding)
-                );
-            }
+        if (flags & PM_ESCAPE_FLAG_REGEXP) {
+            /* Regexp validation reports encoding conflicts. */
+            parser->explicit_encoding = parser->encoding;
+        } else {
+            pm_parser_explicit_encoding_set(parser, PM_TOKEN_START(parser, &parser->current), PM_TOKEN_LENGTH(&parser->current));
         }
-
-        parser->explicit_encoding = parser->encoding;
     }
 
     if (!(flags & PM_ESCAPE_FLAG_REGEXP)) pm_buffer_append_byte(buffer, byte);
@@ -9096,7 +9048,10 @@ escape_write_escape_encoded(pm_parser_t *parser, pm_buffer_t *buffer, uint8_t fl
         if (*parser->current.end == '\n') escape_consume_newline(parser, 1);
         escape_write_byte(parser, buffer, flags, escape_byte(*parser->current.end++, flags));
     } else if (width > 1) {
-        // Valid multibyte character. Just ignore the escape.
+        /* The escaped character keeps its source encoding. */
+        if (parser->encoding_changed) {
+            pm_parser_explicit_encoding_set(parser, U32(parser->current.end - parser->start), U32(width));
+        }
         pm_buffer_append_bytes(buffer, parser->current.end, width);
         parser->current.end += width;
     } else {
@@ -14060,13 +14015,9 @@ parse_statements(pm_parser_t *parser, pm_context_t context, uint16_t depth) {
     context_pop(parser);
 
     bool last_value = true;
-    switch (context) {
-        case PM_CONTEXT_BEGIN_ENSURE:
-        case PM_CONTEXT_DEF_ENSURE:
-            last_value = false;
-            break;
-        default:
-            break;
+    if (context == PM_CONTEXT_ENSURE) {
+        pm_context_t owner = context_top(parser)->context;
+        last_value = owner != PM_CONTEXT_BEGIN && owner != PM_CONTEXT_DEF;
     }
 
     pm_statements_node_t *statements = pm_statements_node_create(parser, &body);
@@ -14230,6 +14181,7 @@ parse_assocs(pm_parser_t *parser, pm_static_literals_t *literals, pm_hash_elemen
                         value = invalid ? NULL : parse_variable(parser, &identifier);
                         if (value == NULL) {
                             value = UP(pm_call_node_variable_call_create(parser, &identifier));
+                            if (!invalid) pm_node_flag_set(value, PM_CALL_NODE_FLAGS_VARIABLE_CALL);
                         }
                     }
 
@@ -15122,22 +15074,14 @@ parser_warn_indentation_mismatch(pm_parser_t *parser, size_t opening_newline_ind
     );
 }
 
-typedef enum {
-    PM_RESCUES_BEGIN = 1,
-    PM_RESCUES_BLOCK,
-    PM_RESCUES_CLASS,
-    PM_RESCUES_DEF,
-    PM_RESCUES_LAMBDA,
-    PM_RESCUES_MODULE,
-    PM_RESCUES_SCLASS
-} pm_rescues_type_t;
-
 /**
- * Parse any number of rescue clauses. This will form a linked list of if
- * nodes pointing to each other from the top.
+ * Parse the rescue clauses and optional else and ensure clauses of a bodystmt.
  */
 static PRISM_INLINE void
-parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_t *opening, pm_begin_node_t *parent_node, pm_rescues_type_t type, uint16_t depth) {
+parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_t *opening, pm_begin_node_t *parent_node, pm_context_t owner, uint16_t depth) {
+    /* Each clause handles its own delimiters from here to the end of the body. */
+    context_push(parser, owner);
+    parser->contexts[parser->context_depth].scope_only = true;
     pm_rescue_node_t *current = NULL;
 
     while (match1(parser, PM_TOKEN_KEYWORD_RESCUE)) {
@@ -15154,7 +15098,7 @@ parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_
         pm_token_t then_keyword = { 0 };
         pm_statements_node_t *statements = NULL;
 
-        /* Exception expressions and the assignment target run in the rescue handler. */
+        /* The exception expressions and the assignment target run in the handler's scope. */
         if (!match3(parser, PM_TOKEN_NEWLINE, PM_TOKEN_SEMICOLON, PM_TOKEN_KEYWORD_THEN)) {
             context_push(parser, PM_CONTEXT_RESCUE_HEADER);
             if (token_begins_expression_p(parser->current.type) || match1(parser, PM_TOKEN_USTAR)) {
@@ -15169,6 +15113,9 @@ parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_
                 reference = parse_expression(parser, PM_BINDING_POWER_INDEX, PM_PARSE_ACCEPTS_DO_BLOCK, PM_ERR_RESCUE_VARIABLE, (uint16_t) (depth + 1)).node;
                 reference = parse_target(parser, reference, false, false);
             }
+            if (parser->recovering && context_terminator(PM_CONTEXT_RESCUE_HEADER, &parser->current)) {
+                parser->recovering = false;
+            }
             context_pop(parser);
         }
 
@@ -15182,20 +15129,7 @@ parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_
         }
 
         if (!match3(parser, PM_TOKEN_KEYWORD_ELSE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_END)) {
-            pm_context_t context;
-
-            switch (type) {
-                case PM_RESCUES_BEGIN: context = PM_CONTEXT_BEGIN_RESCUE; break;
-                case PM_RESCUES_BLOCK: context = PM_CONTEXT_BLOCK_RESCUE; break;
-                case PM_RESCUES_CLASS: context = PM_CONTEXT_CLASS_RESCUE; break;
-                case PM_RESCUES_DEF: context = PM_CONTEXT_DEF_RESCUE; break;
-                case PM_RESCUES_LAMBDA: context = PM_CONTEXT_LAMBDA_RESCUE; break;
-                case PM_RESCUES_MODULE: context = PM_CONTEXT_MODULE_RESCUE; break;
-                case PM_RESCUES_SCLASS: context = PM_CONTEXT_SCLASS_RESCUE; break;
-                default: PRISM_ASSERT(false && "unreachable"); context = PM_CONTEXT_BEGIN_RESCUE; break;
-            }
-
-            statements = parse_statements(parser, context, (uint16_t) (depth + 1));
+            statements = parse_statements(parser, PM_CONTEXT_RESCUE, (uint16_t) (depth + 1));
             accept2(parser, PM_TOKEN_NEWLINE, PM_TOKEN_SEMICOLON);
         }
 
@@ -15236,20 +15170,7 @@ parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_
         pm_statements_node_t *else_statements = NULL;
         if (!match2(parser, PM_TOKEN_KEYWORD_END, PM_TOKEN_KEYWORD_ENSURE)) {
             pm_accepts_block_stack_push(parser, true);
-            pm_context_t context;
-
-            switch (type) {
-                case PM_RESCUES_BEGIN: context = PM_CONTEXT_BEGIN_ELSE; break;
-                case PM_RESCUES_BLOCK: context = PM_CONTEXT_BLOCK_ELSE; break;
-                case PM_RESCUES_CLASS: context = PM_CONTEXT_CLASS_ELSE; break;
-                case PM_RESCUES_DEF: context = PM_CONTEXT_DEF_ELSE; break;
-                case PM_RESCUES_LAMBDA: context = PM_CONTEXT_LAMBDA_ELSE; break;
-                case PM_RESCUES_MODULE: context = PM_CONTEXT_MODULE_ELSE; break;
-                case PM_RESCUES_SCLASS: context = PM_CONTEXT_SCLASS_ELSE; break;
-                default: PRISM_ASSERT(false && "unreachable"); context = PM_CONTEXT_BEGIN_ELSE; break;
-            }
-
-            else_statements = parse_statements(parser, context, (uint16_t) (depth + 1));
+            else_statements = parse_statements(parser, PM_CONTEXT_RESCUE_ELSE, (uint16_t) (depth + 1));
             pm_accepts_block_stack_pop(parser);
 
             accept2(parser, PM_TOKEN_NEWLINE, PM_TOKEN_SEMICOLON);
@@ -15272,20 +15193,7 @@ parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_
         pm_statements_node_t *ensure_statements = NULL;
         if (!match1(parser, PM_TOKEN_KEYWORD_END)) {
             pm_accepts_block_stack_push(parser, true);
-            pm_context_t context;
-
-            switch (type) {
-                case PM_RESCUES_BEGIN: context = PM_CONTEXT_BEGIN_ENSURE; break;
-                case PM_RESCUES_BLOCK: context = PM_CONTEXT_BLOCK_ENSURE; break;
-                case PM_RESCUES_CLASS: context = PM_CONTEXT_CLASS_ENSURE; break;
-                case PM_RESCUES_DEF: context = PM_CONTEXT_DEF_ENSURE; break;
-                case PM_RESCUES_LAMBDA: context = PM_CONTEXT_LAMBDA_ENSURE; break;
-                case PM_RESCUES_MODULE: context = PM_CONTEXT_MODULE_ENSURE; break;
-                case PM_RESCUES_SCLASS: context = PM_CONTEXT_SCLASS_ENSURE; break;
-                default: PRISM_ASSERT(false && "unreachable"); context = PM_CONTEXT_BEGIN_RESCUE; break;
-            }
-
-            ensure_statements = parse_statements(parser, context, (uint16_t) (depth + 1));
+            ensure_statements = parse_statements(parser, PM_CONTEXT_ENSURE, (uint16_t) (depth + 1));
             pm_accepts_block_stack_pop(parser);
 
             accept2(parser, PM_TOKEN_NEWLINE, PM_TOKEN_SEMICOLON);
@@ -15302,6 +15210,8 @@ parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_
         pm_token_t end_keyword = (pm_token_t) { .type = PM_TOKEN_KEYWORD_END, .start = parser->previous.end, .end = parser->previous.end };
         pm_begin_node_end_keyword_set(parser, parent_node, &end_keyword);
     }
+
+    context_pop(parser);
 }
 
 /**
@@ -15309,14 +15219,36 @@ parse_rescues(pm_parser_t *parser, size_t opening_newline_index, const pm_token_
  * class, module, def, etc.).
  */
 static pm_begin_node_t *
-parse_rescues_implicit_begin(pm_parser_t *parser, size_t opening_newline_index, const pm_token_t *opening, const uint8_t *start, pm_statements_node_t *statements, pm_rescues_type_t type, uint16_t depth) {
+parse_implicit_begin(pm_parser_t *parser, size_t opening_newline_index, const pm_token_t *opening, const uint8_t *start, pm_statements_node_t *statements, pm_context_t owner, uint16_t depth) {
     pm_begin_node_t *node = pm_begin_node_create(parser, NULL, statements);
-    parse_rescues(parser, opening_newline_index, opening, node, type, (uint16_t) (depth + 1));
+    parse_rescues(parser, opening_newline_index, opening, node, owner, (uint16_t) (depth + 1));
 
     node->base.location.start = U32(start - parser->start);
     PM_NODE_LENGTH_SET_TOKEN(parser, node, &parser->current);
 
     return node;
+}
+
+/* Parse the bodystmt of a class, singleton class, module, or method definition. */
+static pm_node_t *
+parse_body(pm_parser_t *parser, pm_context_t context, size_t opening_newline_index, const pm_token_t *opening, uint16_t depth) {
+    pm_statements_node_t *statements = NULL;
+    if (!match4(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_ELSE, PM_TOKEN_KEYWORD_END)) {
+        pm_accepts_block_stack_push(parser, true);
+        statements = parse_statements(parser, context, depth);
+        pm_accepts_block_stack_pop(parser);
+    }
+
+    pm_node_t *body = UP(statements);
+    /* Method and module bodies also handle an else without a preceding rescue here. */
+    bool lonely_else = (context == PM_CONTEXT_DEF || context == PM_CONTEXT_MODULE) && match1(parser, PM_TOKEN_KEYWORD_ELSE);
+    if (lonely_else || match2(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE)) {
+        body = UP(parse_implicit_begin(parser, opening_newline_index, opening, opening->start, statements, context, depth));
+    } else {
+        parser_warn_indentation_mismatch(parser, opening_newline_index, opening, false, false);
+    }
+
+    return body;
 }
 
 /**
@@ -15544,7 +15476,7 @@ parse_block(pm_parser_t *parser, uint16_t depth) {
 
             if (match2(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE)) {
                 PRISM_ASSERT(statements == NULL || PM_NODE_TYPE_P(statements, PM_STATEMENTS_NODE));
-                statements = UP(parse_rescues_implicit_begin(parser, 0, NULL, opening.start, (pm_statements_node_t *) statements, PM_RESCUES_BLOCK, (uint16_t) (depth + 1)));
+                statements = UP(parse_implicit_begin(parser, 0, NULL, opening.start, (pm_statements_node_t *) statements, PM_CONTEXT_BLOCK_KEYWORDS, (uint16_t) (depth + 1)));
             }
         }
 
@@ -16039,9 +15971,10 @@ static void
 ensure_valid_return(pm_parser_t *parser, pm_node_t *node) {
     for (const pm_context_frame_t *frame = context_top(parser); frame->context != PM_CONTEXT_NONE; frame--) {
         switch (frame->context) {
-            case PM_CONTEXT_BEGIN_ELSE:
-            case PM_CONTEXT_BEGIN_ENSURE:
-            case PM_CONTEXT_BEGIN_RESCUE:
+            case PM_CONTEXT_RESCUE_ELSE:
+            case PM_CONTEXT_ENSURE:
+            case PM_CONTEXT_RESCUE:
+            case PM_CONTEXT_RESCUE_HEADER:
             case PM_CONTEXT_BEGIN:
             case PM_CONTEXT_CASE_IN:
             case PM_CONTEXT_CASE_WHEN:
@@ -16060,7 +15993,6 @@ ensure_valid_return(pm_parser_t *parser, pm_node_t *node) {
             case PM_CONTEXT_POSTEXE:
             case PM_CONTEXT_PREDICATE:
             case PM_CONTEXT_PREEXE:
-            case PM_CONTEXT_RESCUE_HEADER:
             case PM_CONTEXT_RESCUE_MODIFIER:
             case PM_CONTEXT_TERNARY:
             case PM_CONTEXT_UNLESS:
@@ -16069,9 +16001,6 @@ ensure_valid_return(pm_parser_t *parser, pm_node_t *node) {
                 // Keep iterating up the lists of contexts, because returns can
                 // see through these.
                 continue;
-            case PM_CONTEXT_SCLASS_ELSE:
-            case PM_CONTEXT_SCLASS_ENSURE:
-            case PM_CONTEXT_SCLASS_RESCUE:
             case PM_CONTEXT_SCLASS:
                 /* Since Ruby 3.4, a singleton class permits return when it
                  * opens in a method. Its body starts a fresh class scope. */
@@ -16079,34 +16008,19 @@ ensure_valid_return(pm_parser_t *parser, pm_node_t *node) {
                     pm_parser_err_node(parser, node, PM_ERR_RETURN_INVALID);
                 }
                 return;
-            case PM_CONTEXT_CLASS_ELSE:
-            case PM_CONTEXT_CLASS_ENSURE:
-            case PM_CONTEXT_CLASS_RESCUE:
             case PM_CONTEXT_CLASS:
-            case PM_CONTEXT_MODULE_ELSE:
-            case PM_CONTEXT_MODULE_ENSURE:
-            case PM_CONTEXT_MODULE_RESCUE:
             case PM_CONTEXT_MODULE:
                 // These contexts are invalid for a return.
                 pm_parser_err_node(parser, node, PM_ERR_RETURN_INVALID);
                 return;
             case PM_CONTEXT_BLOCK_BRACES:
-            case PM_CONTEXT_BLOCK_ELSE:
-            case PM_CONTEXT_BLOCK_ENSURE:
             case PM_CONTEXT_BLOCK_KEYWORDS:
-            case PM_CONTEXT_BLOCK_RESCUE:
             case PM_CONTEXT_BLOCK_PARAMETERS:
-            case PM_CONTEXT_DEF_ELSE:
-            case PM_CONTEXT_DEF_ENSURE:
             case PM_CONTEXT_DEF_PARAMS:
-            case PM_CONTEXT_DEF_RESCUE:
             case PM_CONTEXT_DEF:
             case PM_CONTEXT_LAMBDA_BRACES:
             case PM_CONTEXT_LAMBDA_DO_END:
-            case PM_CONTEXT_LAMBDA_ELSE:
-            case PM_CONTEXT_LAMBDA_ENSURE:
             case PM_CONTEXT_LAMBDA_PARAMETERS:
-            case PM_CONTEXT_LAMBDA_RESCUE:
                 // These contexts are valid for a return, and we should not
                 // continue to loop.
                 return;
@@ -16129,19 +16043,13 @@ ensure_valid_jump(pm_parser_t *parser, pm_node_t *node) {
         switch (frame->context) {
             case PM_CONTEXT_BLOCK_BRACES:
             case PM_CONTEXT_BLOCK_KEYWORDS:
-            case PM_CONTEXT_BLOCK_ELSE:
-            case PM_CONTEXT_BLOCK_ENSURE:
             case PM_CONTEXT_BLOCK_PARAMETERS:
-            case PM_CONTEXT_BLOCK_RESCUE:
             case PM_CONTEXT_DEFINED:
             case PM_CONTEXT_FOR:
             case PM_CONTEXT_FOR_INDEX:
             case PM_CONTEXT_LAMBDA_BRACES:
             case PM_CONTEXT_LAMBDA_DO_END:
-            case PM_CONTEXT_LAMBDA_ELSE:
-            case PM_CONTEXT_LAMBDA_ENSURE:
             case PM_CONTEXT_LAMBDA_PARAMETERS:
-            case PM_CONTEXT_LAMBDA_RESCUE:
             case PM_CONTEXT_LOOP_PREDICATE:
             case PM_CONTEXT_UNTIL:
             case PM_CONTEXT_WHILE:
@@ -16149,55 +16057,38 @@ ensure_valid_jump(pm_parser_t *parser, pm_node_t *node) {
                 // in these contexts.
                 return;
             case PM_CONTEXT_POSTEXE:
-                /* Ruby 4.1 checks jumps in END unless it occurs inside defined?. */
-                if (parser->version < PM_OPTIONS_VERSION_CRUBY_4_1 || context_p(parser, PM_CONTEXT_DEFINED)) return;
+                /* Ruby 4.1 checks block exits in END. */
+                if (parser->version < PM_OPTIONS_VERSION_CRUBY_4_1) return;
             PRISM_FALLTHROUGH
             case PM_CONTEXT_DEF:
             case PM_CONTEXT_DEF_PARAMS:
-            case PM_CONTEXT_DEF_ELSE:
-            case PM_CONTEXT_DEF_ENSURE:
-            case PM_CONTEXT_DEF_RESCUE:
             case PM_CONTEXT_MAIN:
             case PM_CONTEXT_PREEXE:
             case PM_CONTEXT_SCLASS:
-            case PM_CONTEXT_SCLASS_ELSE:
-            case PM_CONTEXT_SCLASS_ENSURE:
-            case PM_CONTEXT_SCLASS_RESCUE:
-                // These are the bad cases. We're not allowed to have a block
-                // exit in these contexts.
-                //
-                // If we get here, then we're about to mark this block exit
-                // as invalid. However, it could later _become_ valid if we
-                // find a trailing while/until on the expression. In this
-                // case instead of adding the error here, we'll add the
-                // block exit to the list of exits for the expression, and
-                // the node parsing will handle validating it instead.
+                /* A surrounding defined? can be outside this scope. */
+                if (context_p(parser, PM_CONTEXT_DEFINED)) return;
+
+                /* Defer the error because a trailing while or until can make this exit valid. */
                 PRISM_ASSERT(parser->current_block_exits != NULL);
                 pm_scratch_node_list_append(&parser->scratch_arena, parser->current_block_exits, node);
                 return;
-            case PM_CONTEXT_BEGIN_ELSE:
-            case PM_CONTEXT_BEGIN_ENSURE:
-            case PM_CONTEXT_BEGIN_RESCUE:
+            case PM_CONTEXT_RESCUE_ELSE:
+            case PM_CONTEXT_ENSURE:
+            case PM_CONTEXT_RESCUE:
+            case PM_CONTEXT_RESCUE_HEADER:
             case PM_CONTEXT_BEGIN:
             case PM_CONTEXT_CASE_IN:
             case PM_CONTEXT_CASE_WHEN:
-            case PM_CONTEXT_CLASS_ELSE:
-            case PM_CONTEXT_CLASS_ENSURE:
-            case PM_CONTEXT_CLASS_RESCUE:
             case PM_CONTEXT_CLASS:
             case PM_CONTEXT_DEFAULT_PARAMS:
             case PM_CONTEXT_ELSE:
             case PM_CONTEXT_ELSIF:
             case PM_CONTEXT_EMBEXPR:
             case PM_CONTEXT_IF:
-            case PM_CONTEXT_MODULE_ELSE:
-            case PM_CONTEXT_MODULE_ENSURE:
-            case PM_CONTEXT_MODULE_RESCUE:
             case PM_CONTEXT_MODULE:
             case PM_CONTEXT_MULTI_TARGET:
             case PM_CONTEXT_PARENS:
             case PM_CONTEXT_PREDICATE:
-            case PM_CONTEXT_RESCUE_HEADER:
             case PM_CONTEXT_RESCUE_MODIFIER:
             case PM_CONTEXT_TERNARY:
             case PM_CONTEXT_UNLESS:
@@ -18353,26 +18244,14 @@ ensure_valid_retry(pm_parser_t *parser, const pm_node_t *node) {
 
     for (const pm_context_frame_t *frame = context_top(parser); frame->context != PM_CONTEXT_NONE; frame--) {
         switch (frame->context) {
-            case PM_CONTEXT_BEGIN_RESCUE:
-            case PM_CONTEXT_BLOCK_RESCUE:
-            case PM_CONTEXT_CLASS_RESCUE:
-            case PM_CONTEXT_DEF_RESCUE:
-            case PM_CONTEXT_LAMBDA_RESCUE:
-            case PM_CONTEXT_MODULE_RESCUE:
-            case PM_CONTEXT_SCLASS_RESCUE:
-            case PM_CONTEXT_RESCUE_HEADER:
-            case PM_CONTEXT_RESCUE_MODIFIER:
-                if (!same_scope && !context_p(parser, PM_CONTEXT_DEFINED)) {
-                    pm_parser_err_node(parser, node, diagnostic);
-                }
-                return;
             case PM_CONTEXT_DEFINED:
                 return;
-            case PM_CONTEXT_POSTEXE:
-                /* k_END starts a fresh rescue context. Inside defined?,
-                 * parse.y suppresses this lexical check on retry. */
-                if (context_p(parser, PM_CONTEXT_DEFINED)) break;
+            case PM_CONTEXT_RESCUE:
+            case PM_CONTEXT_RESCUE_HEADER:
+            case PM_CONTEXT_RESCUE_MODIFIER:
+                if (same_scope) return;
                 PRISM_FALLTHROUGH
+            case PM_CONTEXT_POSTEXE:
             case PM_CONTEXT_CLASS:
             case PM_CONTEXT_DEF:
             case PM_CONTEXT_DEF_PARAMS:
@@ -18380,29 +18259,16 @@ ensure_valid_retry(pm_parser_t *parser, const pm_node_t *node) {
             case PM_CONTEXT_MODULE:
             case PM_CONTEXT_PREEXE:
             case PM_CONTEXT_SCLASS:
-                pm_parser_err_node(parser, node, diagnostic);
+                /* A surrounding defined? can be outside this scope. */
+                if (!context_p(parser, PM_CONTEXT_DEFINED)) pm_parser_err_node(parser, node, diagnostic);
                 return;
-            case PM_CONTEXT_BLOCK_ELSE:
-            case PM_CONTEXT_CLASS_ELSE:
-            case PM_CONTEXT_DEF_ELSE:
-            case PM_CONTEXT_LAMBDA_ELSE:
-            case PM_CONTEXT_MODULE_ELSE:
-            case PM_CONTEXT_SCLASS_ELSE:
-                same_scope = false;
-                PRISM_FALLTHROUGH
-            case PM_CONTEXT_BEGIN_ELSE:
-                diagnostic = PM_ERR_INVALID_RETRY_AFTER_ELSE;
+            case PM_CONTEXT_RESCUE_ELSE:
+                if (diagnostic == PM_ERR_INVALID_RETRY_WITHOUT_RESCUE) diagnostic = PM_ERR_INVALID_RETRY_AFTER_ELSE;
                 break;
-            case PM_CONTEXT_BEGIN_ENSURE:
-            case PM_CONTEXT_BLOCK_ENSURE:
-            case PM_CONTEXT_CLASS_ENSURE:
-            case PM_CONTEXT_DEF_ENSURE:
-            case PM_CONTEXT_LAMBDA_ENSURE:
-            case PM_CONTEXT_MODULE_ENSURE:
-            case PM_CONTEXT_SCLASS_ENSURE:
+            case PM_CONTEXT_ENSURE:
                 /* An ensure handler has its own instruction sequence. */
                 same_scope = false;
-                diagnostic = PM_ERR_INVALID_RETRY_AFTER_ENSURE;
+                if (diagnostic == PM_ERR_INVALID_RETRY_WITHOUT_RESCUE) diagnostic = PM_ERR_INVALID_RETRY_AFTER_ENSURE;
                 break;
             case PM_CONTEXT_NONE:
             case PM_CONTEXT_MAXIMUM:
@@ -18454,25 +18320,13 @@ ensure_valid_yield(pm_parser_t *parser, const pm_yield_node_t *node) {
             case PM_CONTEXT_DEF:
             case PM_CONTEXT_DEF_PARAMS:
             case PM_CONTEXT_DEFINED:
-            case PM_CONTEXT_DEF_ENSURE:
-            case PM_CONTEXT_DEF_RESCUE:
-            case PM_CONTEXT_DEF_ELSE:
                 // These are the good cases. We're allowed to have a block exit
                 // in these contexts.
                 return;
             case PM_CONTEXT_CLASS:
-            case PM_CONTEXT_CLASS_ENSURE:
-            case PM_CONTEXT_CLASS_RESCUE:
-            case PM_CONTEXT_CLASS_ELSE:
             case PM_CONTEXT_MAIN:
             case PM_CONTEXT_MODULE:
-            case PM_CONTEXT_MODULE_ENSURE:
-            case PM_CONTEXT_MODULE_RESCUE:
-            case PM_CONTEXT_MODULE_ELSE:
             case PM_CONTEXT_SCLASS:
-            case PM_CONTEXT_SCLASS_RESCUE:
-            case PM_CONTEXT_SCLASS_ENSURE:
-            case PM_CONTEXT_SCLASS_ELSE:
                 // These are the bad cases. We're not allowed to have a retry in
                 // these contexts.
                 pm_parser_err_node(parser, UP(node), PM_ERR_INVALID_YIELD);
@@ -18483,15 +18337,13 @@ ensure_valid_yield(pm_parser_t *parser, const pm_yield_node_t *node) {
                 PRISM_ASSERT(false && "unreachable");
                 break;
             case PM_CONTEXT_BEGIN:
-            case PM_CONTEXT_BEGIN_ELSE:
-            case PM_CONTEXT_BEGIN_ENSURE:
-            case PM_CONTEXT_BEGIN_RESCUE:
+            case PM_CONTEXT_RESCUE_ELSE:
+            case PM_CONTEXT_ENSURE:
+            case PM_CONTEXT_RESCUE:
+            case PM_CONTEXT_RESCUE_HEADER:
             case PM_CONTEXT_BLOCK_BRACES:
             case PM_CONTEXT_BLOCK_KEYWORDS:
-            case PM_CONTEXT_BLOCK_ELSE:
-            case PM_CONTEXT_BLOCK_ENSURE:
             case PM_CONTEXT_BLOCK_PARAMETERS:
-            case PM_CONTEXT_BLOCK_RESCUE:
             case PM_CONTEXT_CASE_IN:
             case PM_CONTEXT_CASE_WHEN:
             case PM_CONTEXT_DEFAULT_PARAMS:
@@ -18503,17 +18355,13 @@ ensure_valid_yield(pm_parser_t *parser, const pm_yield_node_t *node) {
             case PM_CONTEXT_IF:
             case PM_CONTEXT_LAMBDA_BRACES:
             case PM_CONTEXT_LAMBDA_DO_END:
-            case PM_CONTEXT_LAMBDA_ELSE:
-            case PM_CONTEXT_LAMBDA_ENSURE:
             case PM_CONTEXT_LAMBDA_PARAMETERS:
-            case PM_CONTEXT_LAMBDA_RESCUE:
             case PM_CONTEXT_LOOP_PREDICATE:
             case PM_CONTEXT_MULTI_TARGET:
             case PM_CONTEXT_PARENS:
             case PM_CONTEXT_POSTEXE:
             case PM_CONTEXT_PREDICATE:
             case PM_CONTEXT_PREEXE:
-            case PM_CONTEXT_RESCUE_HEADER:
             case PM_CONTEXT_RESCUE_MODIFIER:
             case PM_CONTEXT_TERNARY:
             case PM_CONTEXT_UNLESS:
@@ -18746,19 +18594,7 @@ parse_class(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
             pm_parser_err_token_type(parser, &parser->current, PM_ERR_EXPECT_SINGLETON_CLASS_DELIMITER, parser->current.type);
         }
 
-        pm_node_t *statements = NULL;
-        if (!match4(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_ELSE, PM_TOKEN_KEYWORD_END)) {
-            pm_accepts_block_stack_push(parser, true);
-            statements = UP(parse_statements(parser, PM_CONTEXT_SCLASS, (uint16_t) (depth + 1)));
-            pm_accepts_block_stack_pop(parser);
-        }
-
-        if (match2(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE)) {
-            PRISM_ASSERT(statements == NULL || PM_NODE_TYPE_P(statements, PM_STATEMENTS_NODE));
-            statements = UP(parse_rescues_implicit_begin(parser, opening_newline_index, &class_keyword, class_keyword.start, (pm_statements_node_t *) statements, PM_RESCUES_SCLASS, (uint16_t) (depth + 1)));
-        } else {
-            parser_warn_indentation_mismatch(parser, opening_newline_index, &class_keyword, false, false);
-        }
+        pm_node_t *statements = parse_body(parser, PM_CONTEXT_SCLASS, opening_newline_index, &class_keyword, (uint16_t) (depth + 1));
 
         pm_do_loop_stack_pop(parser);
         expect1_opening(parser, PM_TOKEN_KEYWORD_END, PM_ERR_CLASS_TERM, &class_keyword);
@@ -18801,20 +18637,7 @@ parse_class(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
     if (inheritance_operator.start != NULL) {
         expect2(parser, PM_TOKEN_NEWLINE, PM_TOKEN_SEMICOLON, PM_ERR_CLASS_UNEXPECTED_END);
     }
-    pm_node_t *statements = NULL;
-
-    if (!match4(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_ELSE, PM_TOKEN_KEYWORD_END)) {
-        pm_accepts_block_stack_push(parser, true);
-        statements = UP(parse_statements(parser, PM_CONTEXT_CLASS, (uint16_t) (depth + 1)));
-        pm_accepts_block_stack_pop(parser);
-    }
-
-    if (match2(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE)) {
-        PRISM_ASSERT(statements == NULL || PM_NODE_TYPE_P(statements, PM_STATEMENTS_NODE));
-        statements = UP(parse_rescues_implicit_begin(parser, opening_newline_index, &class_keyword, class_keyword.start, (pm_statements_node_t *) statements, PM_RESCUES_CLASS, (uint16_t) (depth + 1)));
-    } else {
-        parser_warn_indentation_mismatch(parser, opening_newline_index, &class_keyword, false, false);
-    }
+    pm_node_t *statements = parse_body(parser, PM_CONTEXT_CLASS, opening_newline_index, &class_keyword, (uint16_t) (depth + 1));
 
     pm_do_loop_stack_pop(parser);
     expect1_opening(parser, PM_TOKEN_KEYWORD_END, PM_ERR_CLASS_TERM, &class_keyword);
@@ -19202,20 +19025,7 @@ parse_def(pm_parser_t *parser, pm_binding_power_t binding_power, uint8_t flags, 
         pm_accepts_block_stack_push(parser, true);
         pm_do_loop_stack_push(parser, false);
 
-        if (!match4(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_ELSE, PM_TOKEN_KEYWORD_END)) {
-            pm_accepts_block_stack_push(parser, true);
-            statements = UP(parse_statements(parser, PM_CONTEXT_DEF, (uint16_t) (depth + 1)));
-            pm_accepts_block_stack_pop(parser);
-        }
-
-        if (match3(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_ELSE)) {
-            PRISM_ASSERT(statements == NULL || PM_NODE_TYPE_P(statements, PM_STATEMENTS_NODE));
-            context_push(parser, PM_CONTEXT_DEF);
-            statements = UP(parse_rescues_implicit_begin(parser, opening_newline_index, &def_keyword, def_keyword.start, (pm_statements_node_t *) statements, PM_RESCUES_DEF, (uint16_t) (depth + 1)));
-            context_pop(parser);
-        } else {
-            parser_warn_indentation_mismatch(parser, opening_newline_index, &def_keyword, false, false);
-        }
+        statements = parse_body(parser, PM_CONTEXT_DEF, opening_newline_index, &def_keyword, (uint16_t) (depth + 1));
 
         pm_accepts_block_stack_pop(parser);
         pm_do_loop_stack_pop(parser);
@@ -19299,20 +19109,7 @@ parse_module(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
     }
 
     pm_parser_scope_push(parser, true);
-    pm_node_t *statements = NULL;
-
-    if (!match4(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_ELSE, PM_TOKEN_KEYWORD_END)) {
-        pm_accepts_block_stack_push(parser, true);
-        statements = UP(parse_statements(parser, PM_CONTEXT_MODULE, (uint16_t) (depth + 1)));
-        pm_accepts_block_stack_pop(parser);
-    }
-
-    if (match3(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE, PM_TOKEN_KEYWORD_ELSE)) {
-        PRISM_ASSERT(statements == NULL || PM_NODE_TYPE_P(statements, PM_STATEMENTS_NODE));
-        statements = UP(parse_rescues_implicit_begin(parser, opening_newline_index, &module_keyword, module_keyword.start, (pm_statements_node_t *) statements, PM_RESCUES_MODULE, (uint16_t) (depth + 1)));
-    } else {
-        parser_warn_indentation_mismatch(parser, opening_newline_index, &module_keyword, false, false);
-    }
+    pm_node_t *statements = parse_body(parser, PM_CONTEXT_MODULE, opening_newline_index, &module_keyword, (uint16_t) (depth + 1));
 
     pm_constant_id_list_t locals;
     pm_locals_order(parser, &locals, false);
@@ -19801,6 +19598,7 @@ parse_heredoc(pm_parser_t *parser, uint16_t depth) {
                 nodes = &((pm_interpolated_x_string_node_t *) node)->parts;
             } else {
                 nodes = &((pm_interpolated_string_node_t *) node)->parts;
+                pm_node_flag_set(node, PM_INTERPOLATED_STRING_NODE_FLAGS_DEDENTED);
             }
 
             parse_heredoc_dedent(parser, nodes, common_whitespace);
@@ -19843,7 +19641,7 @@ parse_begin(pm_parser_t *parser, uint16_t depth) {
     }
 
     pm_begin_node_t *node = pm_begin_node_create(parser, &begin_keyword, begin_statements);
-    parse_rescues(parser, opening_newline_index, &begin_keyword, node, PM_RESCUES_BEGIN, (uint16_t) (depth + 1));
+    parse_rescues(parser, opening_newline_index, &begin_keyword, node, PM_CONTEXT_BEGIN, (uint16_t) (depth + 1));
     expect1_opening(parser, PM_TOKEN_KEYWORD_END, PM_ERR_BEGIN_TERM, &begin_keyword);
 
     PM_NODE_LENGTH_SET_TOKEN(parser, node, &parser->previous);
@@ -20027,7 +19825,7 @@ parse_lambda(pm_parser_t *parser, uint16_t depth) {
 
         if (match2(parser, PM_TOKEN_KEYWORD_RESCUE, PM_TOKEN_KEYWORD_ENSURE)) {
             PRISM_ASSERT(body == NULL || PM_NODE_TYPE_P(body, PM_STATEMENTS_NODE));
-            body = UP(parse_rescues_implicit_begin(parser, opening_newline_index, &operator, opening.start, (pm_statements_node_t *) body, PM_RESCUES_LAMBDA, (uint16_t) (depth + 1)));
+            body = UP(parse_implicit_begin(parser, opening_newline_index, &operator, opening.start, (pm_statements_node_t *) body, PM_CONTEXT_LAMBDA_DO_END, (uint16_t) (depth + 1)));
         } else {
             parser_warn_indentation_mismatch(parser, opening_newline_index, &operator, false, false);
         }
@@ -21392,36 +21190,27 @@ parse_expression_prefix(pm_parser_t *parser, pm_binding_power_t binding_power, u
             return pm_reduction(parse_symbol(parser, PM_LEX_STATE_END, (uint16_t) (depth + 1)));
         default: {
             pm_context_t recoverable = context_recoverable(parser, &parser->current);
+            bool generic_error = diag_id == PM_ERR_CANNOT_PARSE_EXPRESSION;
+
+            if (!generic_error) pm_parser_err_prefix(parser, diag_id);
 
             if (recoverable != PM_CONTEXT_NONE) {
-                parser->recovering = true;
-
-                // If the given error is not the generic one, then we'll add it
-                // here because it will provide more context in addition to the
-                // recoverable error that we will also add.
-                if (diag_id != PM_ERR_CANNOT_PARSE_EXPRESSION) {
-                    pm_parser_err_prefix(parser, diag_id);
+                /* At a rescue header delimiter, explain recovery only if it is
+                 * the first diagnostic for the missing expression. */
+                if (recoverable != PM_CONTEXT_RESCUE_HEADER || (generic_error && !parser->recovering)) {
+                    pm_diagnostic_list_append_slice_slice(
+                        &parser->metadata_arena,
+                        &parser->error_list,
+                        PM_TOKEN_START(parser, &parser->current),
+                        PM_TOKEN_LENGTH(&parser->current),
+                        PM_ERR_UNEXPECTED_TOKEN_CLOSE_CONTEXT,
+                        pm_token_string(parser->current.type),
+                        pm_context_string(recoverable)
+                    );
                 }
-
-                // If we get here, then we are assuming this token is closing a
-                // parent context, so we'll indicate that to the user so that
-                // they know how we behaved.
-                pm_diagnostic_list_append_slice_slice(
-                    &parser->metadata_arena,
-                    &parser->error_list,
-                    PM_TOKEN_START(parser, &parser->current),
-                    PM_TOKEN_LENGTH(&parser->current),
-                    PM_ERR_UNEXPECTED_TOKEN_CLOSE_CONTEXT,
-                    pm_token_string(parser->current.type),
-                    pm_context_string(recoverable)
-                );
-            } else if (diag_id == PM_ERR_CANNOT_PARSE_EXPRESSION) {
-                // We're going to make a special case here, because "cannot
-                // parse expression" is pretty generic, and we know here that we
-                // have an unexpected token.
+                parser->recovering = true;
+            } else if (generic_error) {
                 pm_parser_err_token_type(parser, &parser->current, PM_ERR_UNEXPECTED_TOKEN_IGNORE, parser->current.type);
-            } else {
-                pm_parser_err_prefix(parser, diag_id);
             }
 
             return pm_reduction(UP(pm_error_recovery_node_create(parser, PM_TOKEN_START(parser, &parser->previous), PM_TOKEN_LENGTH(&parser->previous))));
