@@ -253,6 +253,20 @@ module Prism
       assert_equal "do end", result.errors.first.location.slice
     end
 
+    def test_command_block_in_a_loop_header_inside_command_arguments
+      ["while", "until", "for i in"].each do |header|
+        source = "outer value = #{header} check def task = inner item {} do work end do loop_body end"
+        result = Prism.parse(source, version: "4.0")
+        assert_predicate result, :success?, source
+
+        loop_node = result.statement.arguments.arguments.first.value
+        call = loop_node.is_a?(ForNode) ? loop_node.collection : loop_node.predicate
+        assert_equal :check, call.name
+        assert_equal "do work end", call.block.slice
+        assert_equal :loop_body, loop_node.statements.body.first.name
+      end
+    end
+
     def test_do_after_a_brace_command_in_an_endless_method_argument
       ["super A::B {}", "inner g (x) {}", "yield g (x) {}", "not super A::B {}", "return inner A::B {}"].each do |body|
         source = "outer def f = #{body} do end; tail"
@@ -408,6 +422,24 @@ module Prism
       end
     end
 
+    def test_parenthesized_targets_after_class_and_module_names
+      %w[class module].each do |keyword|
+        source = "#{keyword} A (b,)=()end"
+        result = Prism.parse(source)
+        assert_equal :write_target_unexpected, result.errors.first.type, source
+        assert_equal "(b,)", result.errors.first.location.slice
+
+        group = result.statement.body.body.first
+        assert_instance_of ParenthesesNode, group
+        assert_instance_of ErrorRecoveryNode, group.body.body.first
+
+        ["; (b,)=()", "\n(b,)=()", " (b,=())"].each do |body|
+          source = "#{keyword} A#{body} end"
+          assert_predicate Prism.parse(source), :success?, source
+        end
+      end
+    end
+
     def test_unexpected_in_after_an_assignment_inside_a_case_clause
       source = "case x; in First; (work rescue u, v = values in Second); tail; in Third; end"
       result = Prism.parse(source)
@@ -464,6 +496,27 @@ module Prism
 
         assert_equal [:def_receiver_setter], result.errors.map(&:type)
         assert_equal "target=", result.errors.first.location.slice
+      end
+    end
+
+    def test_singleton_method_receiver_with_rescue_or_ensure
+      ["rescue", "ensure"].each do |clause|
+        source = "def (begin 1; #{clause}; end).m; end"
+        assert_predicate Prism.parse(source), :success?, source
+      end
+
+      assert_equal [:singleton_for_literals], Prism.parse("def (begin 1; end).m; end").errors.map(&:type)
+      assert_equal [:begin_lonely_else, :singleton_for_literals], Prism.parse("def (begin 1; else; end).m; end").errors.map(&:type)
+    end
+
+    def test_singleton_method_receiver_with_array_splats
+      ["[*a]", "[1, *a]", "[*a, 1]", "[*[1]]", "[1, *[]]", "[*[1], key: 2]"].each do |receiver|
+        assert_predicate Prism.parse("def (#{receiver}).m; end"), :success?, receiver
+      end
+
+      ["[]", "[a]", "[[*a]]", "[1, *[2]]", "[*[1], {key: 2}]", "[*[*[1], 2], 3]"].each do |receiver|
+        errors = Prism.parse("def (#{receiver}).m; end").errors
+        assert_equal [:singleton_for_literals], errors.map(&:type), receiver
       end
     end
 

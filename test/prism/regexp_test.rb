@@ -86,6 +86,48 @@ module Prism
       assert_equal :outer, result.value.statements.body.first.targets.first.name
     end
 
+    def test_named_captures_in_parenthesized_command_arguments
+      ["/(?<a>x)/", "/(?<a>x)/;", "begin begin /(?<a>x)/; end; end"].each do |body|
+        result = Prism.parse("p (#{body}) =~ a; a")
+        assert_empty result.errors, body
+        assert_equal [:a], result.value.locals, body
+
+        command, read = result.value.statements.body
+        match = command.arguments.arguments.first
+        assert_kind_of MatchWriteNode, match
+        assert_equal "(#{body})", match.call.receiver.slice
+        assert_equal "a", match.targets.first.slice
+        assert_kind_of CallNode, match.call.arguments.arguments.first
+        assert_kind_of LocalVariableReadNode, read
+      end
+    end
+
+    def test_parenthesized_command_argument_with_a_regexp_split_by_a_heredoc
+      result = Prism.parse(<<~'RUBY')
+        <<H; p (/(?<a>x)
+        H
+        y/) =~ "x\ny"; a
+      RUBY
+      assert_empty result.errors
+      assert_equal [:a], result.value.locals
+      assert_kind_of LocalVariableReadNode, result.value.statements.body.last
+    end
+
+    def test_grouped_receivers_that_do_not_bind_named_captures
+      regexp = "/(?<a>x)/"
+      [
+        "(#{regexp})", "begin #{regexp} end", "p ((#{regexp}))", "p (begin (#{regexp}) end)",
+        "p (#{regexp}).itself",
+        "p (;#{regexp})", "p (1; #{regexp})", "p (begin; #{regexp} end)",
+        "p (begin #{regexp}; rescue; end)", "p (begin #{regexp}; ensure; end)",
+        'p (/(?<a>#{x})/)'
+      ].each do |receiver|
+        result = Prism.parse("#{receiver} =~ 'x'")
+        assert_empty result.errors, receiver
+        assert_empty result.value.locals, receiver
+      end
+    end
+
     def test_named_captures_after_range_of_escapes
       assert_equal([:foo], named_captures("[\\u{61}-\\u{7a}](?<foo>bar)"))
     end
@@ -396,6 +438,20 @@ module Prism
         assert_empty Prism.parse("%r{(?#" + escape + "})}").errors
         assert_equal ["invalid Unicode list: /#{escape}/"], Prism.parse("%r!" + escape + "!").errors.map(&:message)
       end
+    end
+
+    def test_unicode_list_across_a_pending_heredoc
+      result = Prism.parse("<<H; /\\u{\nheredoc body\nH\ne}/")
+      assert_empty result.errors
+      assert_equal ["\\u{\n", "e}"], result.value.statements.body.last.parts.map(&:slice)
+      assert_empty Prism.parse('<<H; /#{x}\\u{' + "\nH\ne}/").errors
+      assert_empty Prism.parse("<<H; /# \\u{!\nH\na/x").errors
+
+      errors = Prism.parse("<<H; /\\u{\nH\ng}/").errors
+      assert_equal ["invalid Unicode list: /\\u{\ng}/"], errors.map(&:message)
+
+      errors = Prism.parse("<<H; /\\u{\nH\n" + '#{x}e}/').errors
+      assert_equal ["invalid Unicode list: /\\u{\n/"], errors.map(&:message)
     end
 
     def test_malformed_hex_escape

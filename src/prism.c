@@ -1737,6 +1737,9 @@ enum pm_reduction_kind {
      * statements, and error recovery nodes. */
     PM_REDUCTION_DEFAULT,
 
+    /* A spaced command argument in parentheses, as in `f (expr)`. */
+    PM_REDUCTION_PARENTHESIZED_ARGUMENT,
+
     /* A `command_call`, such as `f x` or `yield x`. A prefix `!` uses this
      * kind to recognize the `! command_call` production. */
     PM_REDUCTION_COMMAND,
@@ -3899,6 +3902,27 @@ pm_constant_write_node_create(pm_parser_t *parser, pm_constant_read_node_t *targ
     );
 }
 
+/* Check whether an array containing splats counts as a literal receiver. */
+static bool
+pm_def_node_receiver_array_literal_p(const pm_array_node_t *array) {
+    /* A leading splat needs another positional element to fold into the array. */
+    const pm_node_list_t *elements = &array->elements;
+    if (elements->size == 1 || PM_NODE_TYPE_P(elements->nodes[1], PM_KEYWORD_HASH_NODE)) return false;
+
+    pm_node_t *element;
+    PM_NODE_LIST_FOREACH(elements, index, element) {
+        if (PM_NODE_TYPE_P(element, PM_SPLAT_NODE)) {
+            const pm_node_t *expression = ((const pm_splat_node_t *) element)->expression;
+            if (expression == NULL || !PM_NODE_TYPE_P(expression, PM_ARRAY_NODE)) return false;
+
+            const pm_array_node_t *operand = (const pm_array_node_t *) expression;
+            if (!operand->elements.size) return false;
+            if (PM_NODE_FLAG_P(operand, PM_ARRAY_NODE_FLAGS_CONTAINS_SPLAT) && !pm_def_node_receiver_array_literal_p(operand)) return false;
+        }
+    }
+    return true;
+}
+
 /**
  * Check if the receiver of a `def` node is allowed.
  */
@@ -3907,6 +3931,7 @@ pm_def_node_receiver_check(pm_parser_t *parser, const pm_node_t *node) {
     switch (PM_NODE_TYPE(node)) {
         case PM_BEGIN_NODE: {
             const pm_begin_node_t *cast = (pm_begin_node_t *) node;
+            if (cast->rescue_clause != NULL || cast->ensure_clause != NULL) break;
             if (cast->statements != NULL) pm_def_node_receiver_check(parser, UP(cast->statements));
             break;
         }
@@ -3921,6 +3946,8 @@ pm_def_node_receiver_check(pm_parser_t *parser, const pm_node_t *node) {
             break;
         }
         case PM_ARRAY_NODE:
+            if (PM_NODE_FLAG_P(node, PM_ARRAY_NODE_FLAGS_CONTAINS_SPLAT) && !pm_def_node_receiver_array_literal_p((const pm_array_node_t *) node)) break;
+            PRISM_FALLTHROUGH
         case PM_FLOAT_NODE:
         case PM_IMAGINARY_NODE:
         case PM_INTEGER_NODE:
@@ -5147,30 +5174,6 @@ pm_interpolated_string_node_create(pm_parser_t *parser, const pm_token_t *openin
 }
 
 /**
- * Allocate and initialize a new InterpolatedSymbolNode node from its open list
- * of parts.
- */
-static pm_interpolated_symbol_node_t *
-pm_interpolated_symbol_node_create(pm_parser_t *parser, const pm_token_t *opening, pm_node_list_t *parts, const pm_token_t *closing) {
-    pm_node_list_finalize(&parser->node_chunks, parser->arena, parts);
-
-    pm_node_flags_t flags = PM_NODE_FLAG_STATIC_LITERAL;
-    for (size_t idx = 0; idx < parts->size; ++idx) {
-        pm_interpolated_part_flags(&flags, parts->nodes[idx]);
-    }
-
-    return pm_interpolated_symbol_node_new(
-        parser->arena,
-        ++parser->node_id,
-        flags,
-        pm_interpolated_location(parser, opening, parts, closing),
-        NTOK2LOC(parser, opening),
-        *parts,
-        NTOK2LOC(parser, closing)
-    );
-}
-
-/**
  * Allocate and initialize a new InterpolatedXStringNode node from its open list
  * of parts. Its parts are processed like those of an interpolated symbol, but
  * an xstring is never a static literal.
@@ -5438,28 +5441,38 @@ pm_token_is_it(const uint8_t *start, const uint8_t *end) {
 }
 
 /**
- * Returns true if the given bounds comprise a numbered parameter (i.e., they
- * are of the form /^_\d$/).
+ * Returns true if the given name is a numbered parameter (_1 through _9).
  */
 static PRISM_INLINE bool
+pm_name_is_numbered_parameter(const uint8_t *name, size_t length) {
+    return length == 2 && name[0] == '_' && name[1] != '0' && pm_char_is_decimal_digit(name[1]);
+}
+
+static PRISM_INLINE bool
 pm_token_is_numbered_parameter(const pm_parser_t *parser, uint32_t start, uint32_t length) {
-    return (
-        (length == 2) &&
-        (parser->start[start] == '_') &&
-        (parser->start[start + 1] != '0') &&
-        pm_char_is_decimal_digit(parser->start[start + 1])
-    );
+    return pm_name_is_numbered_parameter(parser->start + start, length);
 }
 
 /**
- * Ensure the given bounds do not comprise a numbered parameter. If they do, add
- * an appropriate error message to the parser.
+ * Report a reserved numbered parameter at the original spelling of its name.
  */
 static PRISM_INLINE void
-pm_refute_numbered_parameter(pm_parser_t *parser, uint32_t start, uint32_t length) {
-    if (pm_token_is_numbered_parameter(parser, start, length)) {
-        pm_parser_err_content(parser, start, length, PM_ERR_PARAMETER_NUMBERED_RESERVED);
+pm_refute_numbered_parameter(pm_parser_t *parser, pm_location_t location, const uint8_t *name, size_t length) {
+    if (pm_name_is_numbered_parameter(name, length)) {
+        pm_diagnostic_list_append_slice(
+            &parser->metadata_arena,
+            &parser->error_list,
+            location.start,
+            location.length,
+            PM_ERR_PARAMETER_NUMBERED_RESERVED,
+            pm_diagnostic_slice(name, length)
+        );
     }
+}
+
+static PRISM_INLINE void
+pm_refute_numbered_parameter_at(pm_parser_t *parser, pm_location_t location) {
+    pm_refute_numbered_parameter(parser, location, parser->start + location.start, location.length);
 }
 
 /**
@@ -5468,7 +5481,8 @@ pm_refute_numbered_parameter(pm_parser_t *parser, uint32_t start, uint32_t lengt
  */
 static pm_local_variable_target_node_t *
 pm_local_variable_target_node_create(pm_parser_t *parser, const pm_location_t *location, pm_constant_id_t name, uint32_t depth) {
-    pm_refute_numbered_parameter(parser, location->start, location->length);
+    const pm_constant_t *constant = pm_constant_pool_id_to_constant(&parser->constant_pool, name);
+    pm_refute_numbered_parameter(parser, *location, constant->start, constant->length);
 
     return pm_local_variable_target_node_new(
         parser->arena,
@@ -6457,6 +6471,18 @@ pm_statements_node_single_create(pm_parser_t *parser, pm_node_t *statement, bool
     );
 }
 
+/* A statement can wrap its sole expression in one or more plain begin/end blocks. */
+static const pm_node_t *
+pm_statements_node_single_expression_unwrap(const pm_statements_node_t *statements) {
+    const pm_node_t *node = pm_statements_node_single_expression(statements);
+    while (node != NULL && PM_NODE_TYPE_P(node, PM_BEGIN_NODE)) {
+        const pm_begin_node_t *begin = (const pm_begin_node_t *) node;
+        if (begin->rescue_clause != NULL || begin->else_clause != NULL || begin->ensure_clause != NULL) break;
+        node = pm_statements_node_single_expression(begin->statements);
+    }
+    return node;
+}
+
 /**
  * Get the length of the given StatementsNode node's body.
  */
@@ -6644,6 +6670,57 @@ parse_symbol_encoding(pm_parser_t *parser, const pm_encoding_t *explicit_encodin
 }
 
 /**
+ * Allocate and initialize a new InterpolatedSymbolNode node from its open list
+ * of parts.
+ */
+static pm_interpolated_symbol_node_t *
+pm_interpolated_symbol_node_create(pm_parser_t *parser, const pm_token_t *opening, const pm_token_t *error_token, pm_node_list_t *parts, const pm_token_t *closing) {
+    pm_node_list_finalize(&parser->node_chunks, parser->arena, parts);
+
+    pm_node_flags_t flags = PM_NODE_FLAG_STATIC_LITERAL;
+    bool literal = error_token != NULL && parts->size > 1;
+    bool rewritten = false;
+
+    for (size_t idx = 0; idx < parts->size; ++idx) {
+        pm_node_t *part = parts->nodes[idx];
+        pm_interpolated_part_flags(&flags, part);
+
+        if (!PM_NODE_TYPE_P(part, PM_STRING_NODE)) {
+            literal = false;
+        } else if (literal && !rewritten) {
+            const pm_string_node_t *string = (const pm_string_node_t *) part;
+            rewritten = string->unescaped.length != 0 && string->unescaped.source != parser->start + string->content_loc.start;
+        }
+    }
+
+    /* A pending heredoc can split a literal symbol, even between the bytes of
+     * a multibyte character. The lexer already checked the source bytes. */
+    if (PRISM_UNLIKELY(literal && rewritten)) {
+        pm_buffer_t buffer = { 0 };
+        for (uint32_t index = 0; index < parts->size; index++) {
+            const pm_string_t *string = &((const pm_string_node_t *) parts->nodes[index])->unescaped;
+            pm_buffer_append_string(&buffer, (const char *) pm_string_source(string), pm_string_length(string));
+        }
+
+        /* The last text token carries the encoding forced by any escape. */
+        const pm_string_node_t *last = (const pm_string_node_t *) parts->nodes[parts->size - 1];
+        pm_string_t joined = { (const uint8_t *) buffer.value, buffer.length };
+        parse_symbol_encoding(parser, pm_string_node_encoding(last, NULL), error_token, &joined, true);
+        pm_buffer_cleanup(&buffer);
+    }
+
+    return pm_interpolated_symbol_node_new(
+        parser->arena,
+        ++parser->node_id,
+        flags,
+        pm_interpolated_location(parser, opening, parts, closing),
+        NTOK2LOC(parser, opening),
+        *parts,
+        NTOK2LOC(parser, closing)
+    );
+}
+
+/**
  * Allocate and initialize a new SymbolNode node with the given unescaped
  * string.
  */
@@ -6770,7 +6847,9 @@ pm_string_node_to_symbol_node(pm_parser_t *parser, pm_string_node_t *node, const
         .end = parser->start + node->content_loc.start + node->content_loc.length
     };
 
-    pm_node_flag_set(UP(new_node), parse_symbol_encoding(parser, parser->explicit_encoding, &content, &node->unescaped, true));
+    /* The token after the closing quote may have reset the lexer's encoding. */
+    const pm_encoding_t *explicit_encoding = pm_string_node_encoding(node, NULL);
+    pm_node_flag_set(UP(new_node), parse_symbol_encoding(parser, explicit_encoding, &content, &node->unescaped, true));
 
     /* The old node is arena-allocated so no explicit free is needed. */
     return new_node;
@@ -7162,7 +7241,7 @@ static bool
 pm_parser_parameter_name_check(pm_parser_t *parser, const pm_token_t *name) {
     // We want to check whether the parameter name is a numbered parameter or
     // not.
-    pm_refute_numbered_parameter(parser, PM_TOKEN_START(parser, name), PM_TOKEN_LENGTH(name));
+    pm_refute_numbered_parameter_at(parser, TOK2LOC(parser, name));
 
     // Otherwise we'll fetch the constant id for the parameter name and check
     // whether it's already in the current scope.
@@ -7895,11 +7974,6 @@ context_pop(pm_parser_t *parser) {
     const pm_context_frame_t *frame = context_top(parser);
     if (frame->outermost) parser->context_mask &= ~((uint64_t) 1 << frame->context);
     parser->context_depth--;
-}
-
-static bool
-context_p(const pm_parser_t *parser, pm_context_t context) {
-    return parser->context_mask & ((uint64_t) 1 << context);
 }
 
 static bool
@@ -12476,7 +12550,6 @@ parser_lex(pm_parser_t *parser) {
 
                         // Split a squiggly heredoc into lines so each can be dedented.
                         if (heredoc_lex_mode->indent == PM_HEREDOC_INDENT_TILDE) {
-                            pm_heredoc_update_common_whitespace(parser, start, lex_mode->as.heredoc.common_whitespace);
                             parser->current.end = breakpoint + 1;
                             pm_token_buffer_flush(parser, token_cursor);
                             LEX(PM_TOKEN_STRING_CONTENT);
@@ -13655,7 +13728,7 @@ parse_write(pm_parser_t *parser, pm_node_t *target, pm_token_t *operator, pm_nod
                     // =, so we know it's a local variable write.
                     pm_location_t message_loc = call->message_loc;
 
-                    pm_refute_numbered_parameter(parser, message_loc.start, message_loc.length);
+                    pm_refute_numbered_parameter_at(parser, message_loc);
                     pm_parser_local_add_location(parser, &message_loc, 0);
 
                     pm_constant_id_t constant_id = pm_parser_constant_id_raw(parser, parser->start + PM_LOCATION_START(&message_loc), parser->start + PM_LOCATION_END(&message_loc));
@@ -16066,7 +16139,7 @@ ensure_valid_jump(pm_parser_t *parser, pm_node_t *node) {
             case PM_CONTEXT_PREEXE:
             case PM_CONTEXT_SCLASS:
                 /* A surrounding defined? can be outside this scope. */
-                if (context_p(parser, PM_CONTEXT_DEFINED)) return;
+                if (pm_parser_context_p(parser, PM_CONTEXT_DEFINED)) return;
 
                 /* Defer the error because a trailing while or until can make this exit valid. */
                 PRISM_ASSERT(parser->current_block_exits != NULL);
@@ -16579,11 +16652,11 @@ parse_symbol(pm_parser_t *parser, pm_lex_state_t next_state, uint16_t depth) {
         if (next_state != PM_LEX_STATE_NONE) lex_state_set(parser, next_state);
         if (match1(parser, PM_TOKEN_EOF)) {
             pm_parser_err_token(parser, &opening, PM_ERR_SYMBOL_TERM_INTERPOLATED);
-            return UP(pm_interpolated_symbol_node_create(parser, &opening, &parts, NULL));
+            return UP(pm_interpolated_symbol_node_create(parser, &opening, NULL, &parts, NULL));
         }
 
         expect1(parser, PM_TOKEN_STRING_END, PM_ERR_SYMBOL_TERM_INTERPOLATED);
-        return UP(pm_interpolated_symbol_node_create(parser, &opening, &parts, &parser->previous));
+        return UP(pm_interpolated_symbol_node_create(parser, &opening, &opening, &parts, &parser->previous));
     }
 
     pm_token_t content;
@@ -16618,7 +16691,7 @@ parse_symbol(pm_parser_t *parser, pm_lex_state_t next_state, uint16_t depth) {
             parser_lex(parser);
             expect1(parser, PM_TOKEN_STRING_END, PM_ERR_SYMBOL_TERM_DYNAMIC);
 
-            return UP(pm_interpolated_symbol_node_create(parser, &opening, &parts, &parser->previous));
+            return UP(pm_interpolated_symbol_node_create(parser, &opening, &opening, &parts, &parser->previous));
         }
     } else {
         content = (pm_token_t) { .type = PM_TOKEN_STRING_CONTENT, .start = parser->previous.end, .end = parser->previous.end };
@@ -16788,7 +16861,7 @@ parse_method_definition_name(pm_parser_t *parser) {
             parser_lex(parser);
             return parser->previous;
         case PM_TOKEN_IDENTIFIER:
-            pm_refute_numbered_parameter(parser, PM_TOKEN_START(parser, &parser->current), PM_TOKEN_LENGTH(&parser->current));
+            pm_refute_numbered_parameter_at(parser, TOK2LOC(parser, &parser->current));
             parser_lex(parser);
             return parser->previous;
         case PM_CASE_OPERATOR:
@@ -16843,11 +16916,49 @@ heredoc_dedent_discard_string_node(pm_parser_t *parser, pm_string_node_t *string
     return false;
 }
 
+typedef enum {
+    PM_STRING_CONCAT_NEUTRAL,
+    PM_STRING_CONCAT_SIGNIFICANT,
+    PM_STRING_CONCAT_INVALID
+} pm_string_concat_result_t;
+
+/* Check one operand in a run of literal string parts. */
+static pm_string_concat_result_t
+pm_string_concat_encoding(pm_parser_t *parser, const pm_node_t *part, const pm_encoding_t **left) {
+    const pm_node_t *value = part;
+    if (PM_NODE_TYPE_P(part, PM_EMBEDDED_STATEMENTS_NODE)) {
+        value = pm_statements_node_single_expression_unwrap(((const pm_embedded_statements_node_t *) part)->statements);
+    }
+
+    if (value == NULL || !PM_NODE_TYPE_P(value, PM_STRING_NODE)) {
+        *left = NULL;
+        return PM_STRING_CONCAT_SIGNIFICANT;
+    }
+
+    const pm_string_node_t *string = (const pm_string_node_t *) value;
+    const pm_encoding_t *right = pm_string_node_encoding(string, parser->encoding);
+    if (pm_string_ascii_only_p(&string->unescaped)) return PM_STRING_CONCAT_NEUTRAL;
+    if (pm_encoding_concat(left, right)) return PM_STRING_CONCAT_SIGNIFICANT;
+
+    pm_diagnostic_list_append_slice_slice(
+        &parser->metadata_arena, &parser->error_list, part->location.start, part->location.length,
+        PM_ERR_STRING_CONCATENATION_ENCODING, pm_encoding_string(*left), pm_encoding_string(right)
+    );
+
+    /* The next operand starts a fresh run after an incompatible pair. */
+    *left = NULL;
+    return PM_STRING_CONCAT_INVALID;
+}
+
 /**
- * Take a heredoc node that is indented by a ~ and trim the leading whitespace.
+ * Trim the common indentation and check the encodings of consecutive literal
+ * parts. Return false on the first incompatible pair, after finishing the trim.
  */
-static void
+static bool
 parse_heredoc_dedent(pm_parser_t *parser, pm_node_list_t *nodes, size_t common_whitespace) {
+    const pm_encoding_t *encoding = NULL;
+    bool valid_encoding = true;
+
     // The next node should be dedented if it's the first node in the list or if
     // it follows a string node.
     bool dedent_next = true;
@@ -16858,6 +16969,10 @@ parse_heredoc_dedent(pm_parser_t *parser, pm_node_list_t *nodes, size_t common_w
 
     pm_node_t *node;
     PM_NODE_LIST_FOREACH(nodes, read_index, node) {
+        if (parser->encoding_changed && valid_encoding) {
+            valid_encoding = pm_string_concat_encoding(parser, node, &encoding) != PM_STRING_CONCAT_INVALID;
+        }
+
         // We're not manipulating child nodes that aren't strings. In this case
         // we'll skip past it and indicate that the subsequent node should not
         // be dedented.
@@ -16882,6 +16997,7 @@ parse_heredoc_dedent(pm_parser_t *parser, pm_node_list_t *nodes, size_t common_w
     }
 
     nodes->size = write_index;
+    return valid_encoding;
 }
 
 /**
@@ -16892,51 +17008,19 @@ parse_strings_empty_content(const uint8_t *location) {
     return (pm_token_t) { .type = PM_TOKEN_STRING_CONTENT, .start = location, .end = location };
 }
 
-/* Check one operand in a run of literal string parts. */
-static bool
-pm_string_concat_encoding(pm_parser_t *parser, const pm_node_t *part, const pm_encoding_t **left) {
-    const pm_node_t *value = part;
-    if (PM_NODE_TYPE_P(part, PM_EMBEDDED_STATEMENTS_NODE)) {
-        value = pm_statements_node_single_expression(((const pm_embedded_statements_node_t *) part)->statements);
-
-        /* A plain begin/end around a literal also folds into the string. */
-        while (value != NULL && PM_NODE_TYPE_P(value, PM_BEGIN_NODE)) {
-            const pm_begin_node_t *begin = (const pm_begin_node_t *) value;
-            if (begin->rescue_clause != NULL || begin->else_clause != NULL || begin->ensure_clause != NULL) break;
-            value = pm_statements_node_single_expression(begin->statements);
-        }
-    }
-
-    if (value == NULL || !PM_NODE_TYPE_P(value, PM_STRING_NODE)) {
-        *left = NULL;
-        return true;
-    }
-
-    const pm_string_node_t *string = (const pm_string_node_t *) value;
-    const pm_encoding_t *right = pm_string_node_encoding(string, parser->encoding);
-    if (*left == right || pm_string_ascii_only_p(&string->unescaped) || pm_encoding_concat(left, right)) return true;
-
-    pm_diagnostic_list_append_slice_slice(
-        &parser->metadata_arena, &parser->error_list, part->location.start, part->location.length,
-        PM_ERR_STRING_CONCATENATION_ENCODING, pm_encoding_string(*left), pm_encoding_string(right)
-    );
-
-    /* The next operand starts a fresh run after an incompatible pair. */
-    *left = NULL;
-    return false;
-}
-
 typedef struct {
     pm_node_list_t list;
     const pm_encoding_t *encoding;
     bool invalid_encoding;
 } pm_string_parts_t;
 
-/* Check each join as its right operand is appended, in source order. */
-static PRISM_INLINE void
+/* Check the join in source order and return the result for its first part. */
+static PRISM_INLINE pm_string_concat_result_t
 pm_string_parts_append_operand(pm_parser_t *parser, pm_string_parts_t *parts, pm_node_t *part, const pm_node_t *first, const pm_node_t *last) {
+    pm_string_concat_result_t result = PM_STRING_CONCAT_NEUTRAL;
     if (parser->encoding_changed) {
-        if (first != NULL && !pm_string_concat_encoding(parser, first, &parts->encoding)) {
+        if (first != NULL) result = pm_string_concat_encoding(parser, first, &parts->encoding);
+        if (result == PM_STRING_CONCAT_INVALID) {
             parts->invalid_encoding = true;
         } else if (first == NULL || first != last) {
             /* Interpolation separates the leading text from the trailing text. */
@@ -16946,11 +17030,21 @@ pm_string_parts_append_operand(pm_parser_t *parser, pm_string_parts_t *parts, pm
     }
 
     pm_node_list_open_append(&parser->node_chunks, &parts->list, part);
+    return result;
 }
 
-static PRISM_INLINE void
+static PRISM_INLINE pm_string_concat_result_t
 pm_string_parts_append(pm_parser_t *parser, pm_string_parts_t *parts, pm_node_t *part) {
-    pm_string_parts_append_operand(parser, parts, part, part, part);
+    return pm_string_parts_append_operand(parser, parts, part, part, part);
+}
+
+static void
+pm_interpolated_string_node_static_flags_clear(pm_node_t *node) {
+    pm_node_flag_unset(
+        node,
+        PM_NODE_FLAG_STATIC_LITERAL | PM_INTERPOLATED_STRING_NODE_FLAGS_STATIC_VALUE |
+        PM_INTERPOLATED_STRING_NODE_FLAGS_FROZEN | PM_INTERPOLATED_STRING_NODE_FLAGS_MUTABLE
+    );
 }
 
 static pm_node_t *
@@ -16958,11 +17052,7 @@ pm_string_parts_to_string(pm_parser_t *parser, const pm_token_t *opening, pm_str
     pm_node_t *node = UP(pm_interpolated_string_node_create(parser, opening, &parts->list, closing));
 
     if (parts->invalid_encoding) {
-        pm_node_flag_unset(
-            node,
-            PM_NODE_FLAG_STATIC_LITERAL | PM_INTERPOLATED_STRING_NODE_FLAGS_STATIC_VALUE |
-            PM_INTERPOLATED_STRING_NODE_FLAGS_FROZEN | PM_INTERPOLATED_STRING_NODE_FLAGS_MUTABLE
-        );
+        pm_interpolated_string_node_static_flags_clear(node);
     }
 
     return node;
@@ -16970,7 +17060,9 @@ pm_string_parts_to_string(pm_parser_t *parser, const pm_token_t *opening, pm_str
 
 static pm_node_t *
 pm_string_parts_to_symbol(pm_parser_t *parser, const pm_token_t *opening, pm_string_parts_t *parts, const pm_token_t *closing) {
-    pm_node_t *node = UP(pm_interpolated_symbol_node_create(parser, opening, &parts->list, closing));
+    /* A %I element has no opener of its own. Report errors on its last part. */
+    const pm_token_t *error_token = opening != NULL ? opening : &parser->previous;
+    pm_node_t *node = UP(pm_interpolated_symbol_node_create(parser, opening, error_token, &parts->list, closing));
     if (parts->invalid_encoding) pm_node_flag_unset(node, PM_NODE_FLAG_STATIC_LITERAL);
     return node;
 }
@@ -17116,18 +17208,27 @@ parse_strings(pm_parser_t *parser, pm_node_t *current, bool accepts_label, uint1
         if (node == NULL) {
             /* Interpolated strings can start with literal text or with an interpolation. */
             pm_string_parts_t parts = { 0 };
-            if (first_part != NULL) pm_string_parts_append(parser, &parts, first_part);
+            if (first_part != NULL) {
+                if (pm_string_parts_append(parser, &parts, first_part) == PM_STRING_CONCAT_NEUTRAL) first_part = NULL;
+                last_part = first_part;
+            }
 
             while (!match3(parser, PM_TOKEN_STRING_END, PM_TOKEN_LABEL_END, PM_TOKEN_EOF)) {
                 pm_node_t *part = parse_string_part(parser, (uint16_t) (depth + 1));
-                if (part != NULL) pm_string_parts_append(parser, &parts, part);
+                if (part != NULL && pm_string_parts_append(parser, &parts, part) != PM_STRING_CONCAT_NEUTRAL) {
+                    if (first_part == NULL) first_part = part;
+                    last_part = part;
+                }
             }
 
-            /* An incompatible pair discarded the leading text during recovery. */
-            if (parts.invalid_encoding) first_part = NULL;
-            if (parts.encoding != NULL && parts.list.size > 0) {
-                const pm_node_t *last = pm_node_list_open_last(&parts.list);
-                if (PM_NODE_TYPE_P(last, PM_STRING_NODE)) last_part = last;
+            /* An all-ASCII operand carries the previous encoding through. */
+            if (first_part == NULL && parts.list.size > 0) {
+                first_part = pm_node_list_open_last(&parts.list);
+                last_part = first_part;
+            }
+            if (parts.invalid_encoding) {
+                first_part = NULL;
+                if (parts.encoding == NULL) last_part = NULL;
             }
 
             if (accept1(parser, PM_TOKEN_LABEL_END)) {
@@ -17201,8 +17302,9 @@ parse_pattern(pm_parser_t *parser, pm_constant_id_set_t *captures, uint8_t flags
  */
 static void
 parse_pattern_capture(pm_parser_t *parser, pm_constant_id_set_t *captures, pm_constant_id_t capture, const pm_location_t *location) {
-    // Skip this capture if it starts with an underscore.
-    if (peek_at(parser, parser->start + location->start) == '_') return;
+    /* Skip this capture if it starts with an underscore. */
+    const pm_constant_t *name = pm_constant_pool_id_to_constant(&parser->constant_pool, capture);
+    if (name->length && name->start[0] == '_') return;
 
     if (!pm_constant_id_set_insert(&parser->scratch_arena, captures, capture)) {
         pm_parser_err(parser, location->start, location->length, PM_ERR_PATTERN_CAPTURE_DUPLICATE);
@@ -17430,25 +17532,37 @@ pm_slice_is_valid_local(const pm_parser_t *parser, const uint8_t *start, const u
  */
 static pm_node_t *
 parse_pattern_hash_implicit_value(pm_parser_t *parser, pm_constant_id_set_t *captures, pm_symbol_node_t *key) {
-    const pm_location_t *value_loc = &((pm_symbol_node_t *) key)->content_loc;
-    const uint8_t *start = parser->start + PM_LOCATION_START(value_loc);
-    const uint8_t *end = parser->start + PM_LOCATION_END(value_loc);
+    const pm_location_t *value_loc = &key->content_loc;
+    const uint8_t *name = pm_string_source(&key->unescaped);
+    size_t length = pm_string_length(&key->unescaped);
 
-    pm_constant_id_t constant_id = pm_parser_constant_id_raw(parser, start, end);
-    int depth = -1;
+    /* A non-ASCII Unicode escape names a UTF-8 symbol, even in another source encoding. */
+    if ((PM_NODE_FLAG_P(key, PM_SYMBOL_FLAGS_FORCED_UTF8_ENCODING) && parser->encoding != PM_ENCODING_UTF_8_ENTRY) ||
+        !pm_slice_is_valid_local(parser, name, name + length)) {
+        pm_parser_err_node(parser, UP(key), PM_ERR_PATTERN_HASH_KEY_LOCALS);
 
-    if (pm_slice_is_valid_local(parser, start, end)) {
-        depth = pm_parser_local_depth_constant_id(parser, constant_id);
-    } else {
-        pm_parser_err(parser, PM_NODE_START(key), PM_NODE_LENGTH(key), PM_ERR_PATTERN_HASH_KEY_LOCALS);
-
-        if ((end > start) && ((end[-1] == '!') || (end[-1] == '?'))) {
-            pm_parser_err_content(parser, value_loc->start, value_loc->length, PM_ERR_INVALID_LOCAL_VARIABLE_WRITE);
+        if (length && (name[length - 1] == '!' || name[length - 1] == '?')) {
+            pm_diagnostic_list_append_slice(
+                &parser->metadata_arena,
+                &parser->error_list,
+                value_loc->start,
+                value_loc->length,
+                PM_ERR_INVALID_LOCAL_VARIABLE_WRITE,
+                pm_diagnostic_slice(name, length)
+            );
         }
+
+        return UP(pm_error_recovery_node_create(parser, value_loc->start, value_loc->length));
     }
 
+    const uint8_t *start = parser->start + value_loc->start;
+    pm_constant_id_t constant_id = (name == start)
+        ? pm_parser_constant_id_raw(parser, start, start + length)
+        : pm_parser_constant_insert(parser, name, length);
+
+    int depth = pm_parser_local_depth_constant_id(parser, constant_id);
     if (depth == -1) {
-        pm_parser_local_add(parser, constant_id, start, end, 0);
+        pm_locals_write(parser, constant_id, value_loc->start, value_loc->length, 0);
     }
 
     parse_pattern_capture(parser, captures, constant_id, value_loc);
@@ -17878,13 +17992,14 @@ parse_pattern_alternation_error_each(const pm_node_t *node, void *data) {
     pm_parser_t *parser = (pm_parser_t *) data;
 
     switch (PM_NODE_TYPE(node)) {
-        case PM_LOCAL_VARIABLE_TARGET_NODE:
-            // Underscore-prefixed names are not captures, see
-            // parse_pattern_capture.
-            if (peek_at(parser, parser->start + PM_NODE_START(node)) != '_') {
+        case PM_LOCAL_VARIABLE_TARGET_NODE: {
+            /* Underscore-prefixed names are not captures, see parse_pattern_capture. */
+            const pm_constant_t *name = pm_constant_pool_id_to_constant(&parser->constant_pool, ((const pm_local_variable_target_node_t *) node)->name);
+            if (name->length && name->start[0] != '_') {
                 pm_parser_err(parser, PM_NODE_START(node), PM_NODE_LENGTH(node), PM_ERR_PATTERN_CAPTURE_IN_ALTERNATIVE);
             }
             return PM_VISIT_SKIP;
+        }
         case PM_ARRAY_PATTERN_NODE:
         case PM_ASSOC_NODE:
         case PM_ASSOC_SPLAT_NODE:
@@ -18260,7 +18375,7 @@ ensure_valid_retry(pm_parser_t *parser, const pm_node_t *node) {
             case PM_CONTEXT_PREEXE:
             case PM_CONTEXT_SCLASS:
                 /* A surrounding defined? can be outside this scope. */
-                if (!context_p(parser, PM_CONTEXT_DEFINED)) pm_parser_err_node(parser, node, diagnostic);
+                if (!pm_parser_context_p(parser, PM_CONTEXT_DEFINED)) pm_parser_err_node(parser, node, diagnostic);
                 return;
             case PM_CONTEXT_RESCUE_ELSE:
                 if (diagnostic == PM_ERR_INVALID_RETRY_WITHOUT_RESCUE) diagnostic = PM_ERR_INVALID_RETRY_AFTER_ELSE;
@@ -18738,7 +18853,7 @@ parse_def(pm_parser_t *parser, pm_binding_power_t binding_power, uint8_t flags, 
                 operator = parser->previous;
                 name = parse_method_definition_name(parser);
             } else {
-                pm_refute_numbered_parameter(parser, PM_TOKEN_START(parser, &parser->previous), PM_TOKEN_LENGTH(&parser->previous));
+                pm_refute_numbered_parameter_at(parser, TOK2LOC(parser, &parser->previous));
                 pm_parser_scope_push(parser, true);
 
                 name = parser->previous;
@@ -19108,6 +19223,7 @@ parse_module(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
         constant_path = UP(pm_error_recovery_node_create_unexpected(parser, constant_path));
     }
 
+    pm_do_loop_stack_push(parser, false);
     pm_parser_scope_push(parser, true);
     pm_node_t *statements = parse_body(parser, PM_CONTEXT_MODULE, opening_newline_index, &module_keyword, (uint16_t) (depth + 1));
 
@@ -19115,6 +19231,7 @@ parse_module(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
     pm_locals_order(parser, &locals, false);
 
     pm_parser_scope_pop(parser);
+    pm_do_loop_stack_pop(parser);
     expect1_opening(parser, PM_TOKEN_KEYWORD_END, PM_ERR_MODULE_TERM, &module_keyword);
 
     if (context_def_p(context_top(parser))) {
@@ -19162,12 +19279,11 @@ parse_parentheses(pm_parser_t *parser, pm_binding_power_t binding_power, uint16_
     pm_node_t *statement = parse_statement(parser, (uint16_t) (depth + 1));
     context_pop(parser);
 
+    bool bare_target = PM_NODE_TYPE_P(statement, PM_MULTI_TARGET_NODE) || PM_NODE_TYPE_P(statement, PM_SPLAT_NODE);
+
     /* A leading semicolon introduces a statement list, where a multiple
      * assignment target needs an assignment. */
-    if (
-        (paren_flags & PM_PARENTHESES_NODE_FLAGS_MULTIPLE_STATEMENTS) &&
-        (PM_NODE_TYPE_P(statement, PM_MULTI_TARGET_NODE) || PM_NODE_TYPE_P(statement, PM_SPLAT_NODE))
-    ) {
+    if ((paren_flags & PM_PARENTHESES_NODE_FLAGS_MULTIPLE_STATEMENTS) && bare_target) {
         pm_parser_err_node(parser, statement, PM_ERR_WRITE_TARGET_UNEXPECTED);
     }
 
@@ -19203,7 +19319,7 @@ parse_parentheses(pm_parser_t *parser, pm_binding_power_t binding_power, uint16_
         parser_lex(parser);
         pop_block_exits(parser, previous_block_exits);
 
-        if (PM_NODE_TYPE_P(statement, PM_MULTI_TARGET_NODE) || PM_NODE_TYPE_P(statement, PM_SPLAT_NODE)) {
+        if (opening.type == PM_TOKEN_PARENTHESIS_LEFT_GROUPING && bare_target) {
             /* If we have a single statement and are ending on a right
              * parenthesis, then we need to check if this is possibly a multiple
              * target node. */
@@ -19232,9 +19348,14 @@ parse_parentheses(pm_parser_t *parser, pm_binding_power_t binding_power, uint16_
             return result;
         }
 
-        /* If we have a single statement and are ending on a right parenthesis
-         * and we didn't return a multiple assignment node, then we can return a
-         * regular parentheses node now. */
+        if (bare_target) {
+            /* A spaced argument parenthesis contains statements. A bare
+             * target list would need an assignment before the closing ')'. */
+            pm_parser_err(parser, PM_TOKEN_START(parser, &opening), PM_TOKENS_LENGTH(&opening, &parser->previous), PM_ERR_WRITE_TARGET_UNEXPECTED);
+            statement = UP(pm_error_recovery_node_create_unexpected(parser, statement));
+        }
+
+        /* The parentheses contain a single statement. */
         pm_statements_node_t *statements = pm_statements_node_single_create(parser, statement, true);
         pm_node_flag_set(UP(statements), statement_flags);
         return UP(pm_parentheses_node_create(parser, &opening, UP(statements), &parser->previous, paren_flags));
@@ -19557,13 +19678,19 @@ parse_heredoc(pm_parser_t *parser, uint16_t depth) {
         // If we get here, then we have multiple parts in the heredoc,
         // so we'll need to create an interpolated string node to hold
         // them all.
-        pm_node_list_t parts = { 0 };
-        pm_node_list_open_append(&parser->node_chunks, &parts, part);
-
-        while (!match2(parser, PM_TOKEN_HEREDOC_END, PM_TOKEN_EOF)) {
-            if ((part = parse_string_part(parser, (uint16_t) (depth + 1))) != NULL) {
-                pm_node_list_open_append(&parser->node_chunks, &parts, part);
+        pm_string_parts_t parts = { 0 };
+        while (true) {
+            if (part != NULL) {
+                if (lex_mode.indent == PM_HEREDOC_INDENT_TILDE && common_whitespace) {
+                    /* Defer encoding checks while there is indentation to trim. */
+                    pm_node_list_open_append(&parser->node_chunks, &parts.list, part);
+                } else {
+                    pm_string_parts_append(parser, &parts, part);
+                }
             }
+
+            if (match2(parser, PM_TOKEN_HEREDOC_END, PM_TOKEN_EOF)) break;
+            part = parse_string_part(parser, (uint16_t) (depth + 1));
         }
 
         // Now that we have all of the parts, create the correct type of
@@ -19573,7 +19700,7 @@ parse_heredoc(pm_parser_t *parser, uint16_t depth) {
         if (lex_mode.quote == PM_HEREDOC_QUOTE_BACKTICK) {
             /* The parts of a backtick heredoc are kept as they are, without
              * the processing that pm_interpolated_xstring_node_create does. */
-            pm_node_list_finalize(&parser->node_chunks, parser->arena, &parts);
+            pm_node_list_finalize(&parser->node_chunks, parser->arena, &parts.list);
 
             node = UP(pm_interpolated_x_string_node_new(
                 parser->arena,
@@ -19581,13 +19708,12 @@ parse_heredoc(pm_parser_t *parser, uint16_t depth) {
                 0,
                 TOK2LOC(parser, &opening),
                 TOK2LOC(parser, &opening),
-                parts,
+                parts.list,
                 TOK2LOC(parser, &parser->previous)
             ));
         } else {
-            pm_interpolated_string_node_t *cast = pm_interpolated_string_node_create(parser, &opening, &parts, &parser->previous);
-            cast->base.location = cast->opening_loc;
-            node = UP(cast);
+            node = pm_string_parts_to_string(parser, &opening, &parts, &parser->previous);
+            node->location = TOK2LOC(parser, &opening);
         }
 
         // If this is a heredoc that is indented with a ~, then we need
@@ -19601,7 +19727,9 @@ parse_heredoc(pm_parser_t *parser, uint16_t depth) {
                 pm_node_flag_set(node, PM_INTERPOLATED_STRING_NODE_FLAGS_DEDENTED);
             }
 
-            parse_heredoc_dedent(parser, nodes, common_whitespace);
+            if (!parse_heredoc_dedent(parser, nodes, common_whitespace) && PM_NODE_TYPE_P(node, PM_INTERPOLATED_STRING_NODE)) {
+                pm_interpolated_string_node_static_flags_clear(node);
+            }
         }
     }
 
@@ -19722,7 +19850,7 @@ parse_for(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
     expect1(parser, PM_TOKEN_KEYWORD_IN, PM_ERR_FOR_IN);
     pm_token_t in_keyword = parser->previous;
 
-    pm_node_t *collection = parse_value_expression(parser, PM_BINDING_POWER_COMPOSITION, (uint8_t) ((flags & PM_PARSE_ACCEPTS_DO_BLOCK) | PM_PARSE_ACCEPTS_COMMAND_CALL), PM_ERR_FOR_COLLECTION, (uint16_t) (depth + 1));
+    pm_node_t *collection = parse_value_expression(parser, PM_BINDING_POWER_COMPOSITION, PM_PARSE_ACCEPTS_DO_BLOCK | PM_PARSE_ACCEPTS_COMMAND_CALL, PM_ERR_FOR_COLLECTION, (uint16_t) (depth + 1));
     pm_do_loop_stack_pop(parser);
 
     pm_token_t do_keyword = { 0 };
@@ -19981,7 +20109,7 @@ parse_alias(pm_parser_t *parser, pm_binding_power_t binding_power, uint16_t dept
 }
 
 static pm_until_node_t *
-parse_until(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
+parse_until(pm_parser_t *parser, uint16_t depth) {
     pm_token_t keyword = parser->current;
     size_t opening_newline_index = token_newline_index(parser);
 
@@ -19989,7 +20117,7 @@ parse_until(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
     pm_do_loop_stack_push(parser, true);
 
     parser_lex(parser);
-    pm_node_t *predicate = parse_value_expression(parser, PM_BINDING_POWER_COMPOSITION, (uint8_t) ((flags & PM_PARSE_ACCEPTS_DO_BLOCK) | PM_PARSE_ACCEPTS_COMMAND_CALL), PM_ERR_CONDITIONAL_UNTIL_PREDICATE, (uint16_t) (depth + 1));
+    pm_node_t *predicate = parse_value_expression(parser, PM_BINDING_POWER_COMPOSITION, PM_PARSE_ACCEPTS_DO_BLOCK | PM_PARSE_ACCEPTS_COMMAND_CALL, PM_ERR_CONDITIONAL_UNTIL_PREDICATE, (uint16_t) (depth + 1));
 
     pm_do_loop_stack_pop(parser);
     context_pop(parser);
@@ -20016,7 +20144,7 @@ parse_until(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
 }
 
 static pm_while_node_t *
-parse_while(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
+parse_while(pm_parser_t *parser, uint16_t depth) {
     pm_token_t keyword = parser->current;
     size_t opening_newline_index = token_newline_index(parser);
 
@@ -20024,7 +20152,7 @@ parse_while(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
     pm_do_loop_stack_push(parser, true);
 
     parser_lex(parser);
-    pm_node_t *predicate = parse_value_expression(parser, PM_BINDING_POWER_COMPOSITION, (uint8_t) ((flags & PM_PARSE_ACCEPTS_DO_BLOCK) | PM_PARSE_ACCEPTS_COMMAND_CALL), PM_ERR_CONDITIONAL_WHILE_PREDICATE, (uint16_t) (depth + 1));
+    pm_node_t *predicate = parse_value_expression(parser, PM_BINDING_POWER_COMPOSITION, PM_PARSE_ACCEPTS_DO_BLOCK | PM_PARSE_ACCEPTS_COMMAND_CALL, PM_ERR_CONDITIONAL_WHILE_PREDICATE, (uint16_t) (depth + 1));
 
     pm_do_loop_stack_pop(parser);
     context_pop(parser);
@@ -20247,7 +20375,7 @@ parse_uninterpolated_symbol_array(pm_parser_t *parser) {
         }
 
         if (parts.size > 0) {
-            pm_array_elements_append(parser, &elements, UP(pm_interpolated_symbol_node_create(parser, NULL, &parts, NULL)));
+            pm_array_elements_append(parser, &elements, UP(pm_interpolated_symbol_node_create(parser, NULL, NULL, &parts, NULL)));
             parts = (pm_node_list_t) { 0 };
         } else if (current != NULL) {
             pm_array_elements_append(parser, &elements, current);
@@ -20986,8 +21114,9 @@ parse_expression_prefix(pm_parser_t *parser, pm_binding_power_t binding_power, u
         case PM_TOKEN_BRACKET_LEFT_ARRAY:
             return pm_reduction(UP(parse_array(parser, flags, depth)));
         case PM_TOKEN_PARENTHESIS_LEFT_GROUPING:
-        case PM_TOKEN_PARENTHESIS_LEFT_PARENTHESES:
             return pm_reduction(parse_parentheses(parser, binding_power, depth));
+        case PM_TOKEN_PARENTHESIS_LEFT_PARENTHESES:
+            return (pm_reduction_t) { .node = parse_parentheses(parser, binding_power, depth), .kind = PM_REDUCTION_PARENTHESIZED_ARGUMENT };
         case PM_TOKEN_BRACE_LEFT_HASH:
             return pm_reduction(UP(parse_hash(parser, depth)));
         case PM_TOKEN_CHARACTER_LITERAL:
@@ -21154,9 +21283,9 @@ parse_expression_prefix(pm_parser_t *parser, pm_binding_power_t binding_power, u
             parser_lex(parser);
             return pm_reduction(UP(pm_true_node_create(parser, &parser->previous)));
         case PM_TOKEN_KEYWORD_UNTIL:
-            return pm_reduction(UP(parse_until(parser, flags, depth)));
+            return pm_reduction(UP(parse_until(parser, depth)));
         case PM_TOKEN_KEYWORD_WHILE:
-            return pm_reduction(UP(parse_while(parser, flags, depth)));
+            return pm_reduction(UP(parse_while(parser, depth)));
         case PM_TOKEN_PERCENT_LOWER_I:
             return pm_reduction(UP(parse_uninterpolated_symbol_array(parser)));
         case PM_TOKEN_PERCENT_UPPER_I:
@@ -21235,7 +21364,7 @@ parse_rescue_modifier_value(pm_parser_t *parser, uint8_t flags, bool statement, 
  * Inside a rescue handler, defer that decision until the handler returns. */
 static void
 parse_unexpected_statement_operator(pm_parser_t *parser, uint8_t flags, uint16_t depth) {
-    if (match1(parser, PM_TOKEN_KEYWORD_IN) && context_p(parser, PM_CONTEXT_CASE_IN)) {
+    if (match1(parser, PM_TOKEN_KEYWORD_IN) && pm_parser_context_p(parser, PM_CONTEXT_CASE_IN)) {
         pm_context_t context = context_top(parser)->context;
         if (context == PM_CONTEXT_CASE_IN || context == PM_CONTEXT_RESCUE_MODIFIER) return;
     }
@@ -21600,7 +21729,7 @@ parse_constant_path_infix(pm_parser_t *parser, pm_reduction_t receiver, pm_bindi
 }
 
 static pm_node_t *
-parse_match(pm_parser_t *parser, pm_node_t *node, pm_binding_power_t binding_power, uint8_t flags, uint16_t depth) {
+parse_match(pm_parser_t *parser, pm_reduction_t left, pm_binding_power_t binding_power, uint8_t flags, uint16_t depth) {
     /* Note that we _must_ parse the value before adding the local variables in
      * order to properly mirror the behavior of Ruby. For example,
      *
@@ -21616,9 +21745,16 @@ parse_match(pm_parser_t *parser, pm_node_t *node, pm_binding_power_t binding_pow
     parser_lex(parser);
 
     pm_node_t *argument = parse_expression(parser, binding_power, flags & PM_PARSE_ACCEPTS_DO_BLOCK, PM_ERR_EXPECT_EXPRESSION_AFTER_OPERATOR, (uint16_t) (depth + 1)).node;
-    pm_call_node_t *call = pm_call_node_binary_create(parser, node, &operator, argument, 0);
+    pm_call_node_t *call = pm_call_node_binary_create(parser, left.node, &operator, argument, 0);
+    if (match == NULL) return UP(call);
 
-    return match != NULL && match->receiver == node ? parse_match_write(parser, call, match) : UP(call);
+    const pm_node_t *receiver = left.node;
+    if (PM_REDUCTION_KIND(left) == PM_REDUCTION_PARENTHESIZED_ARGUMENT && PM_NODE_TYPE_P(receiver, PM_PARENTHESES_NODE)) {
+        const pm_parentheses_node_t *parens = (const pm_parentheses_node_t *) receiver;
+        receiver = pm_statements_node_single_expression_unwrap((const pm_statements_node_t *) parens->body);
+    }
+
+    return match->receiver == receiver ? parse_match_write(parser, call, match) : UP(call);
 }
 
 static pm_reduction_t
@@ -21769,7 +21905,7 @@ parse_and_equal(pm_parser_t *parser, pm_node_t *node, pm_binding_power_t previou
             // receiver that could have been a local variable) then we
             // will transform it into a local variable write.
             if (PM_NODE_FLAG_P(cast, PM_CALL_NODE_FLAGS_VARIABLE_CALL)) {
-                pm_refute_numbered_parameter(parser, cast->message_loc.start, cast->message_loc.length);
+                pm_refute_numbered_parameter_at(parser, cast->message_loc);
                 pm_constant_id_t constant_id = pm_parser_local_add_location(parser, &cast->message_loc, 1);
                 parser_lex(parser);
 
@@ -21902,7 +22038,7 @@ parse_or_equal(pm_parser_t *parser, pm_node_t *node, pm_binding_power_t previous
             // receiver that could have been a local variable) then we
             // will transform it into a local variable write.
             if (PM_NODE_FLAG_P(cast, PM_CALL_NODE_FLAGS_VARIABLE_CALL)) {
-                pm_refute_numbered_parameter(parser, cast->message_loc.start, cast->message_loc.length);
+                pm_refute_numbered_parameter_at(parser, cast->message_loc);
                 pm_constant_id_t constant_id = pm_parser_local_add_location(parser, &cast->message_loc, 1);
                 parser_lex(parser);
 
@@ -22032,7 +22168,7 @@ parse_operator_equal(pm_parser_t *parser, pm_node_t *node, pm_binding_power_t pr
 
             /* Register a new local before lexing the first RHS token. */
             if (PM_NODE_FLAG_P(cast, PM_CALL_NODE_FLAGS_VARIABLE_CALL)) {
-                pm_refute_numbered_parameter(parser, cast->message_loc.start, cast->message_loc.length);
+                pm_refute_numbered_parameter_at(parser, cast->message_loc);
                 pm_constant_id_t constant_id = pm_parser_local_add_location(parser, &cast->message_loc, 1);
                 parser_lex(parser);
 
@@ -22209,7 +22345,7 @@ parse_expression_infix(pm_parser_t *parser, pm_reduction_t left, pm_binding_powe
             return pm_reduction(UP(pm_or_node_create(parser, node, &token, right)));
         }
         case PM_TOKEN_EQUAL_TILDE:
-            return pm_reduction(parse_match(parser, node, binding_power, flags, depth));
+            return pm_reduction(parse_match(parser, left, binding_power, flags, depth));
         case PM_TOKEN_UAMPERSAND:
         case PM_TOKEN_USTAR:
         case PM_TOKEN_USTAR_STAR:
@@ -22374,6 +22510,7 @@ parse_expression_terminator(pm_parser_t *parser, pm_reduction_t *reduction) {
         case PM_REDUCTION_STATEMENT:
             return left > PM_BINDING_POWER_MODIFIER;
         case PM_REDUCTION_DEFAULT:
+        case PM_REDUCTION_PARENTHESIZED_ARGUMENT:
             break;
     }
 
@@ -22977,7 +23114,10 @@ pm_parser_init(pm_arena_t *arena, pm_parser_t *parser, const uint8_t *source, si
                 size_t length = pm_string_length(local);
 
                 uint8_t *allocated = PM_ARENA_ALLOC_ARRAY(&parser->metadata_arena, uint8_t, length);
-                memcpy(allocated, source, length);
+
+                // The source can be NULL for hidden locals, so avoid calling memcpy with a
+                // NULL pointer (undefined behavior even when the length is 0).
+                if (length > 0) memcpy(allocated, source, length);
                 pm_parser_local_add_owned(parser, allocated, length);
             }
         }

@@ -108,6 +108,24 @@ module Prism
       end
     end
 
+    def test_adjacent_strings_with_literal_interpolation
+      [
+        '"\u3042""#{"\xcd"}"', '"#{"\u3042"}ascii" "\xCD"',
+        '"\u3042" "#{"ascii"}" "\xCD"', '"\u3042" "ascii#{"\xCD"}"'
+      ].each do |source|
+        errors = Prism.parse(source, encoding: "ASCII-8BIT").errors
+        assert_equal ["string literal encodings differ (UTF-8 / ASCII-8BIT)"], errors.map(&:message), source
+      end
+
+      errors = Prism.parse('"\xCD" "#{"\u3042"}"', encoding: "ASCII-8BIT").errors
+      assert_equal ["string literal encodings differ (ASCII-8BIT / UTF-8)"], errors.map(&:message)
+      assert_equal '#{"\u3042"}', errors.first.location.slice
+
+      ['"\u3042" "#{x}#{"\xCD"}"', '"\u3042" "#{"#{"\xCD"}"}"'].each do |source|
+        assert_predicate Prism.parse(source, encoding: "ASCII-8BIT"), :success?, source
+      end
+    end
+
     def test_incompatible_encodings_in_string_interpolation
       [
         '"\u3042#{"\xD4"}"',
@@ -123,6 +141,39 @@ module Prism
       errors = Prism.parse('"#{"\xD4"}\u3042"', encoding: "ASCII-8BIT").errors
       assert_equal ["string literal encodings differ (ASCII-8BIT / UTF-8)"], errors.map(&:message)
       assert_equal '\u3042', errors.first.location.slice
+    end
+
+    def test_encoding_at_heredoc_interpolation
+      unicode = '#{?\u3042}'
+      raw = "\x9Da".b
+      encoding = ENV["PRISM_BUILD_MINIMAL"] ? "ASCII-8BIT" : "Windows-31J"
+
+      ["H", "-H", "`H`", "~H", "~`H`"].each do |opening|
+        source = "<<#{opening}\n  #{unicode}#{raw}\nH\n"
+        errors = Prism.parse(source, encoding: encoding).errors
+        assert_equal ["string literal encodings differ (UTF-8 / #{encoding})"], errors.map(&:message), opening
+
+        source = "<<#{opening}\n  #{raw}\n  #{unicode}\nH\n"
+        result = Prism.parse(source, encoding: encoding)
+        assert_equal ["string literal encodings differ (#{encoding} / UTF-8)"], result.errors.map(&:message), opening
+        assert_equal unicode, result.errors.first.location.slice
+        refute_predicate result.statement, :static_literal?
+
+        source = "<<#{opening}\n  #{unicode}\#{value}#{raw}\nH\n"
+        assert_predicate Prism.parse(source, encoding: encoding), :success?, opening
+      end
+
+      assert_predicate Prism.parse("<<~H\n  #{unicode}\n#{raw}\nH\n", encoding: encoding), :success?
+
+      ["~H", "~`H`"].each do |opening|
+        result = Prism.parse("<<#{opening}\n#{unicode}#{raw}\nH\n", encoding: encoding)
+        assert_equal ["string literal encodings differ (UTF-8 / #{encoding})"], result.errors.map(&:message), opening
+        refute_predicate result.statement, :static_literal?
+      end
+
+      result = Prism.parse("<<~H\n  #{raw}\n#{unicode}\nH\n", encoding: encoding)
+      assert_equal ["string literal encodings differ (#{encoding} / UTF-8)"], result.errors.map(&:message)
+      assert_equal unicode, result.errors.first.location.slice
     end
 
     def test_interpolation_encoding_errors_in_source_order
