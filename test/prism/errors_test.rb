@@ -246,11 +246,46 @@ module Prism
       assert Prism.parse_success?("def f; yield if false; end")
     end
 
+    def test_yield_inside_defined_across_scope_boundaries
+      ["class C; yield; end", "module M; yield; end", "class << self; yield; end"].each do |body|
+        errors = Prism.parse("defined?(#{body})\n#{body}").errors
+        assert_equal [:invalid_yield], errors.map(&:type), body
+        assert_equal 2, errors.first.location.start_line, body
+      end
+    end
+
     def test_endless_method_rescue_rejects_unattached_do_block
       result = Prism.parse("relay def f = 1 rescue 2 do end")
 
       assert_equal [:def_endless_do_block], result.errors.map(&:type)
       assert_equal "do end", result.errors.first.location.slice
+    end
+
+    def test_command_blocks_in_conditional_branches_inside_command_arguments
+      command = "dispatch build () {} do work end"
+      branches = ["if flag;", "if flag; elsif other;", "if flag; else", "unless flag;", "unless flag; else"]
+      branches.each do |branch|
+        source = "outer case value; in Integer; else #{branch} #{command}; end; end"
+        result = Prism.parse(source)
+        assert_predicate result, :success?, source
+
+        assert_nil result.statement.block
+        dispatch = result.statement.breadth_first_search { |node| node.is_a?(CallNode) && node.name == :dispatch }
+        assert_equal "do work end", dispatch.block.slice
+        assert_equal "{}", dispatch.arguments.arguments.first.block.slice
+      end
+
+      refute Prism.parse_success?("if flag; #{command}; end")
+    end
+
+    def test_plain_do_blocks_in_a_conditional_command_argument
+      assert Prism.parse_success?("outer :first, if flag; work do end; end")
+      assert Prism.parse_success?("outer(:first, if flag; items.each do end; end)")
+
+      ["items.each", "run()", "items[0]"].each do |call|
+        source = "outer :first, if flag; #{call} do end; end"
+        refute Prism.parse_success?(source), source
+      end
     end
 
     def test_command_block_in_a_loop_header_inside_command_arguments
@@ -342,6 +377,26 @@ module Prism
       assert_equal :tail, tail.name
     end
 
+    def test_in_clause_after_a_recovered_command
+      {
+        "f 1 {}.tail(2)&.last" => [:argument_unexpected_block],
+        "-return x" => [:expect_eol_after_statement, :void_expression]
+      }.each do |command, errors|
+        result = Prism.parse("case x; in 1 then #{command} in 2; end")
+        assert_equal errors, result.errors.map(&:type), command
+        assert_equal [command, nil], result.statement.conditions.map { |clause| clause.statements&.slice }, command
+      end
+    end
+
+    def test_discarded_assignment_values_before_keyword_and
+      ["f()", "self.x = a.."].each do |target|
+        result = Prism.parse("#{target} = 1, 2 and done")
+        assert_equal [:write_target_unexpected], result.errors.map(&:type), target
+        assert_instance_of AndNode, result.statement
+        assert_equal target, result.statement.left.slice
+      end
+    end
+
     def test_command_brace_block_chained_after_a_command_block
       [".", "&.", "::"].each do |operator|
         source = "f x do end#{operator}g (y) {}.h"
@@ -373,6 +428,16 @@ module Prism
         assert_false Prism.parse_success?(source), source
         assert Prism.parse_success?(source.tr("\n", " ")), source
       end
+    end
+
+    def test_required_keyword_parameter_before_a_newline_in_a_pattern_guard
+      result = Prism.parse("case x; in [] if def f(b:\n) end; end")
+      assert_empty result.errors
+      parameter = result.statement.conditions.first.pattern.predicate.parameters.keywords.fetch(0)
+      assert_instance_of RequiredKeywordParameterNode, parameter
+      assert_equal :b, parameter.name
+
+      refute Prism.parse_success?("case x; in [] if def f(b:\n1) end; end")
     end
 
     def test_range_patterns_require_literal_bounds

@@ -1422,7 +1422,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(ArgumentsNode) &&
-        (flags === other.flags) &&
+        ((flags & 127) == (other.flags & 127)) &&
         (arguments.length == other.arguments.length) &&
         arguments.zip(other.arguments).all? { |left, right| left === right }
     end
@@ -1663,7 +1663,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(ArrayNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (elements.length == other.elements.length) &&
         elements.zip(other.elements).all? { |left, right| left === right } &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
@@ -3172,7 +3172,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(BlockLocalVariableNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name)
     end
   end
@@ -3678,7 +3678,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(BlockParameterNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name) &&
         (name_loc.nil? == other.name_loc.nil?) &&
         (operator_loc.nil? == other.operator_loc.nil?)
@@ -4520,7 +4520,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(CallAndWriteNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (message_loc.nil? == other.message_loc.nil?) &&
@@ -5030,7 +5030,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(CallNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (name === other.name) &&
@@ -5421,7 +5421,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(CallOperatorWriteNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (message_loc.nil? == other.message_loc.nil?) &&
@@ -5802,7 +5802,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(CallOrWriteNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (message_loc.nil? == other.message_loc.nil?) &&
@@ -6093,7 +6093,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(CallTargetNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (name === other.name) &&
@@ -13006,7 +13006,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(FlipFlopNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (left === other.left) &&
         (right === other.right) &&
         (operator_loc.nil? == other.operator_loc.nil?)
@@ -16943,7 +16943,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(IndexAndWriteNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
@@ -17312,7 +17312,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(IndexOperatorWriteNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
@@ -17680,7 +17680,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(IndexOrWriteNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (call_operator_loc.nil? == other.call_operator_loc.nil?) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
@@ -17963,7 +17963,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(IndexTargetNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (receiver === other.receiver) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (arguments === other.arguments) &&
@@ -19265,7 +19265,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(IntegerNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (value === other.value)
     end
   end
@@ -19557,7 +19557,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(InterpolatedMatchLastLineNode) &&
-        (flags === other.flags) &&
+        ((flags & 8191) == (other.flags & 8191)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (parts.length == other.parts.length) &&
         parts.zip(other.parts).all? { |left, right| left === right } &&
@@ -19852,7 +19852,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(InterpolatedRegularExpressionNode) &&
-        (flags === other.flags) &&
+        ((flags & 8191) == (other.flags & 8191)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (parts.length == other.parts.length) &&
         parts.zip(other.parts).all? { |left, right| left === right } &&
@@ -20085,7 +20085,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(InterpolatedStringNode) &&
-        (flags === other.flags) &&
+        ((flags & 15) == (other.flags & 15)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (parts.length == other.parts.length) &&
         parts.zip(other.parts).all? { |left, right| left === right } &&
@@ -20882,7 +20882,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(KeywordHashNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (elements.length == other.elements.length) &&
         elements.zip(other.elements).all? { |left, right| left === right }
     end
@@ -21089,7 +21089,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(KeywordRestParameterNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name) &&
         (name_loc.nil? == other.name_loc.nil?) &&
         (operator_loc.nil? == other.operator_loc.nil?)
@@ -22951,7 +22951,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(MatchLastLineNode) &&
-        (flags === other.flags) &&
+        ((flags & 8191) == (other.flags & 8191)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (content_loc.nil? == other.content_loc.nil?) &&
         (closing_loc.nil? == other.closing_loc.nil?) &&
@@ -25622,7 +25622,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(OptionalKeywordParameterNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name) &&
         (name_loc.nil? == other.name_loc.nil?) &&
         (value === other.value)
@@ -25839,7 +25839,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(OptionalParameterNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name) &&
         (name_loc.nil? == other.name_loc.nil?) &&
         (operator_loc.nil? == other.operator_loc.nil?) &&
@@ -26500,7 +26500,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(ParenthesesNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (body === other.body) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (closing_loc.nil? == other.closing_loc.nil?)
@@ -27798,7 +27798,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(RangeNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (left === other.left) &&
         (right === other.right) &&
         (operator_loc.nil? == other.operator_loc.nil?)
@@ -27988,7 +27988,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(RationalNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (numerator === other.numerator) &&
         (denominator === other.denominator)
     end
@@ -28432,7 +28432,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(RegularExpressionNode) &&
-        (flags === other.flags) &&
+        ((flags & 8191) == (other.flags & 8191)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (content_loc.nil? == other.content_loc.nil?) &&
         (closing_loc.nil? == other.closing_loc.nil?) &&
@@ -28600,7 +28600,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(RequiredKeywordParameterNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name) &&
         (name_loc.nil? == other.name_loc.nil?)
     end
@@ -28741,7 +28741,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(RequiredParameterNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name)
     end
   end
@@ -29438,7 +29438,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(RestParameterNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (name === other.name) &&
         (name_loc.nil? == other.name_loc.nil?) &&
         (operator_loc.nil? == other.operator_loc.nil?)
@@ -29999,7 +29999,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(ShareableConstantNode) &&
-        (flags === other.flags) &&
+        ((flags & 31) == (other.flags & 31)) &&
         (write === other.write)
     end
   end
@@ -30553,7 +30553,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(SourceFileNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (filepath === other.filepath)
     end
   end
@@ -30987,7 +30987,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(StatementsNode) &&
-        (flags === other.flags) &&
+        ((flags & 15) == (other.flags & 15)) &&
         (body.length == other.body.length) &&
         body.zip(other.body).all? { |left, right| left === right }
     end
@@ -31275,7 +31275,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(StringNode) &&
-        (flags === other.flags) &&
+        ((flags & 63) == (other.flags & 63)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (content_loc.nil? == other.content_loc.nil?) &&
         (closing_loc.nil? == other.closing_loc.nil?) &&
@@ -31829,7 +31829,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(SymbolNode) &&
-        (flags === other.flags) &&
+        ((flags & 31) == (other.flags & 31)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (content_loc.nil? == other.content_loc.nil?) &&
         (closing_loc.nil? == other.closing_loc.nil?) &&
@@ -32733,7 +32733,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(UntilNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (until_keyword_loc.nil? == other.until_keyword_loc.nil?) &&
         (do_keyword_loc.nil? == other.do_keyword_loc.nil?) &&
         (end_keyword_loc.nil? == other.end_keyword_loc.nil?) &&
@@ -33246,7 +33246,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(WhileNode) &&
-        (flags === other.flags) &&
+        ((flags & 7) == (other.flags & 7)) &&
         (while_keyword_loc.nil? == other.while_keyword_loc.nil?) &&
         (do_keyword_loc.nil? == other.do_keyword_loc.nil?) &&
         (end_keyword_loc.nil? == other.end_keyword_loc.nil?) &&
@@ -33505,7 +33505,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(XStringNode) &&
-        (flags === other.flags) &&
+        ((flags & 15) == (other.flags & 15)) &&
         (opening_loc.nil? == other.opening_loc.nil?) &&
         (content_loc.nil? == other.content_loc.nil?) &&
         (closing_loc.nil? == other.closing_loc.nil?) &&
