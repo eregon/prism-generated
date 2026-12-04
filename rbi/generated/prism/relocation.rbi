@@ -19,6 +19,10 @@ module Prism
       # been fetched.
       class MissingValueError < StandardError; end
 
+      # Raised if an entry is not reified when the repository is reified, which
+      # should not occur.
+      class InternalError < StandardError; end
+
       # Initialize a new entry with the given repository.
       sig { params(repository: Repository).void }
       def initialize(repository); end
@@ -97,9 +101,9 @@ module Prism
       sig { params(name: Symbol).returns(::T.untyped) }
       private def fetch_value(name); end
 
-      # Return the values from the repository, reifying them if necessary.
+      # Ask the repository to reify this entry and return its values.
       sig { returns(T::Hash[Symbol, ::T.untyped]) }
-      private def values; end
+      private def reify_values; end
     end
 
     # Represents the source of a repository that will be reparsed.

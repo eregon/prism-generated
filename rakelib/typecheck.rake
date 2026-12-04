@@ -69,14 +69,14 @@ namespace :typecheck do
           abstract = Set.new
           override = Set.new
 
-          if parent && parent.name.name == "Prism" && cls.name.name == "Node"
+          if parent && parent.name == "Prism" && cls.name == "Node"
             cls << RBI::Helper.new("abstract")
             abstract = INODE
           end
 
           if (super_class = node.super_class).is_a?(RBS::AST::Declarations::Class::Super)
             cls.superclass_name = compile_name(super_class.name)
-            override = INODE if parent && parent.name.name == "Prism" && super_class.name.name.name == "Node"
+            override = INODE if parent && parent.name == "Prism" && super_class.name.name == "Node"
           end
 
           compiler = RBICompiler.new(cls, abstract: abstract, override: override)
@@ -157,10 +157,15 @@ namespace :typecheck do
              [:deconstruct, :child_nodes]
           found = parent.nodes.find { |child| child.is_a?(RBI::Method) && child.name == node.old_name.name }
           parent <<
-            found.dup.tap do |method|
-              method.name = node.new_name.name
-              method.comments = compile_comments(node)
-            end
+            RBI::Method.new(
+              node.new_name.name,
+              params: found.params,
+              is_singleton: found.is_singleton,
+              visibility: found.visibility,
+              sigs: found.sigs,
+              loc: found.loc,
+              comments: compile_comments(node)
+            )
         else
           raise
         end
@@ -366,59 +371,56 @@ namespace :typecheck do
   desc "Typecheck with Sorbet"
   task sorbet: :templates do
     require "fileutils"
+    require "yaml"
 
-    locals = {
-      polyfills: Dir["lib/prism/polyfill/**/*.rb"],
-      gem_rbis: Dir["sorbet/rbi/**/*.rbi"]
+    overrides = {
+      "false" => %w[
+        ./lib/prism/inspect_visitor.rb
+        ./lib/prism/lex_compat.rb
+        ./lib/prism/node.rb
+        ./lib/prism/node_ext.rb
+        ./lib/prism/node_find.rb
+        ./lib/prism/pattern.rb
+        ./lib/prism/polyfill/append_as_bytes.rb
+        ./lib/prism/polyfill/byteindex.rb
+        ./lib/prism/polyfill/scan_byte.rb
+        ./lib/prism/polyfill/unpack1.rb
+        ./lib/prism/polyfill/warn.rb
+        ./lib/prism/serialize.rb
+        ./lib/prism/translation/parser/lexer.rb
+        ./lib/prism/translation/ripper.rb
+        ./lib/prism/translation/ruby_parser.rb
+        ./lib/prism/visitor.rb
+      ]
     }
 
-    FileUtils.mkdir_p("sorbet")
-    File.write("sorbet/typed_overrides.yml", ERB.new(<<~YAML, trim_mode: "-").result_with_hash(locals))
-      false:
-        - ./lib/prism/lex_compat.rb
-        - ./lib/prism/node.rb
-        - ./lib/prism/node_ext.rb
-        - ./lib/prism/node_find.rb
-        - ./lib/prism/parse_result.rb
-        - ./lib/prism/pattern.rb
-        - ./lib/prism/visitor.rb
-        - ./lib/prism/translation/parser/lexer.rb
-        - ./lib/prism/translation/ripper.rb
-        - ./lib/prism/translation/ripper/sexp.rb
-        - ./lib/prism/translation/ruby_parser.rb
-        - ./lib/prism/inspect_visitor.rb
-        - ./lib/prism/serialize.rb
-        - ./sample/prism/multiplex_constants.rb
-        # We want to treat all polyfill files as "typed: false"
-      <% polyfills.each do |file| -%>
-        - ./<%= file %>
-      <% end -%>
-        # We want to treat all RBI files as "typed: false"
-      <% gem_rbis.each do |file| -%>
-        - ./<%= file %>
-      <% end -%>
-    YAML
+    # --typed=true also overrides RBI sigils. Preserve the strictness declared
+    # by our RBIs and by Tapioca, including any gems it marked typed: false.
+    Dir["{rbi,sorbet/rbi}/**/*.rbi"].each do |file|
+      strictness = File.open(file, &:gets).to_s[/\A# typed: (\w+)/, 1]
+      if strictness && strictness != "true"
+        (overrides[strictness] ||= []) << "./#{file}"
+      end
+    end
 
+    FileUtils.mkdir_p("sorbet")
+    File.write("sorbet/typed_overrides.yml", YAML.dump(overrides))
     File.write("sorbet/config", <<~CONFIG)
       --dir=.
-      --ignore=tmp/
-      --ignore=vendor/
-      --ignore=ext/
-      --ignore=test/
-      --ignore=rakelib/
-      --ignore=Rakefile
-      --ignore=top-100-gems/
-      #{Dir.glob("*.rb").map { |f| "--ignore=/#{f}" }.join("\n")}
+      --ignore=/tmp/
+      --ignore=/vendor/
+      --ignore=/top-100-gems/
+      --ignore=/test.rb
+      --ignore=/test/
+      # The extension build script uses mkmf's top-level DSL.
+      --ignore=/ext/prism/extconf.rb
       # Treat all files as "typed: true" by default
       --typed=true
-      # Use the typed-override file to revert some files to "typed: false"
       --typed-override=sorbet/typed_overrides.yml
       # We want to permit initializing a class by constant assignment
       --suppress-error-code=4022
       # We want to permit redefining the existing method as a method alias
       --suppress-error-code=5037
-      # We want to permit changing the type of a variable in a loop
-      --suppress-error-code=7001
     CONFIG
 
     with_gemfile do
