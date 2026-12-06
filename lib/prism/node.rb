@@ -429,7 +429,7 @@ module Prism
 
     # Initialize a new AliasGlobalVariableNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode) new_name, (GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode) old_name, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode) new_name, (GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode) old_name, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, new_name, old_name, keyword_loc)
       @source = source
       @node_id = node_id
@@ -633,7 +633,7 @@ module Prism
 
     # Initialize a new AliasMethodNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (SymbolNode | InterpolatedSymbolNode) new_name, (SymbolNode | InterpolatedSymbolNode) old_name, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (SymbolNode | InterpolatedSymbolNode) new_name, (SymbolNode | InterpolatedSymbolNode) old_name, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, new_name, old_name, keyword_loc)
       @source = source
       @node_id = node_id
@@ -849,7 +849,7 @@ module Prism
 
     # Initialize a new AlternationPatternNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node left, Prism::node right, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node left, Prism::node right, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, left, right, operator_loc)
       @source = source
       @node_id = node_id
@@ -1053,7 +1053,7 @@ module Prism
 
     # Initialize a new AndNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node left, Prism::node right, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node left, Prism::node right, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, left, right, operator_loc)
       @source = source
       @node_id = node_id
@@ -1261,7 +1261,7 @@ module Prism
 
     # Initialize a new ArgumentsNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Prism::node] arguments) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Prism::node] arguments) -> void
     def initialize(source, node_id, location, flags, arguments)
       @source = source
       @node_id = node_id
@@ -1443,7 +1443,7 @@ module Prism
 
     # Initialize a new ArrayNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Prism::node] elements, Location? opening_loc, Location? closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Prism::node] elements, (Location | Integer)? opening_loc, (Location | Integer)? closing_loc) -> void
     def initialize(source, node_id, location, flags, elements, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -1701,7 +1701,7 @@ module Prism
 
     # Initialize a new ArrayPatternNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (ConstantPathNode | ConstantReadNode)? constant, Array[Prism::node] requireds, (ImplicitRestNode | SplatNode)? rest, Array[Prism::node] posts, Location? opening_loc, Location? closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (ConstantPathNode | ConstantReadNode)? constant, Array[Prism::node] requireds, (ImplicitRestNode | SplatNode)? rest, Array[Prism::node] posts, (Location | Integer)? opening_loc, (Location | Integer)? closing_loc) -> void
     def initialize(source, node_id, location, flags, constant, requireds, rest, posts, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -2013,7 +2013,7 @@ module Prism
 
     # Initialize a new AssocNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node key, Prism::node value, Location? operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node key, Prism::node value, (Location | Integer)? operator_loc) -> void
     def initialize(source, node_id, location, flags, key, value, operator_loc)
       @source = source
       @node_id = node_id
@@ -2230,7 +2230,7 @@ module Prism
 
     # Initialize a new AssocSplatNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? value, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? value, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, value, operator_loc)
       @source = source
       @node_id = node_id
@@ -2413,7 +2413,7 @@ module Prism
 
     # Initialize a new BackReferenceReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -2558,7 +2558,7 @@ module Prism
 
     # Initialize a new BeginNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location? begin_keyword_loc, StatementsNode? statements, RescueNode? rescue_clause, ElseNode? else_clause, EnsureNode? ensure_clause, Location? end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (Location | Integer)? begin_keyword_loc, StatementsNode? statements, RescueNode? rescue_clause, ElseNode? else_clause, EnsureNode? ensure_clause, (Location | Integer)? end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, begin_keyword_loc, statements, rescue_clause, else_clause, ensure_clause, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -2861,7 +2861,7 @@ module Prism
 
     # Initialize a new BlockArgumentNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? expression, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? expression, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, expression, operator_loc)
       @source = source
       @node_id = node_id
@@ -3044,7 +3044,7 @@ module Prism
 
     # Initialize a new BlockLocalVariableNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -3194,7 +3194,7 @@ module Prism
 
     # Initialize a new BlockNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Symbol] locals, (BlockParametersNode | NumberedParametersNode | ItParametersNode)? parameters, (StatementsNode | BeginNode)? body, Location opening_loc, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Symbol] locals, (BlockParametersNode | NumberedParametersNode | ItParametersNode)? parameters, (StatementsNode | BeginNode)? body, Location | Integer opening_loc, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, locals, parameters, body, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -3470,7 +3470,7 @@ module Prism
 
     # Initialize a new BlockParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol? name, Location? name_loc, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol? name, (Location | Integer)? name_loc, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc)
       @source = source
       @node_id = node_id
@@ -3705,7 +3705,7 @@ module Prism
 
     # Initialize a new BlockParametersNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ParametersNode? parameters, Array[BlockLocalVariableNode] locals, Location? opening_loc, Location? closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ParametersNode? parameters, Array[BlockLocalVariableNode] locals, (Location | Integer)? opening_loc, (Location | Integer)? closing_loc) -> void
     def initialize(source, node_id, location, flags, parameters, locals, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -3981,7 +3981,7 @@ module Prism
 
     # Initialize a new BreakNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ArgumentsNode? arguments, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ArgumentsNode? arguments, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, arguments, keyword_loc)
       @source = source
       @node_id = node_id
@@ -4170,7 +4170,7 @@ module Prism
 
     # Initialize a new CallAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? receiver, Location? call_operator_loc, Location? message_loc, Symbol read_name, Symbol write_name, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? receiver, (Location | Integer)? call_operator_loc, (Location | Integer)? message_loc, Symbol read_name, Symbol write_name, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, message_loc, read_name, write_name, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -4567,7 +4567,7 @@ module Prism
 
     # Initialize a new CallNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? receiver, Location? call_operator_loc, Symbol name, Location? message_loc, Location? opening_loc, ArgumentsNode? arguments, Location? closing_loc, Location? equal_loc, (BlockNode | BlockArgumentNode)? block) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? receiver, (Location | Integer)? call_operator_loc, Symbol name, (Location | Integer)? message_loc, (Location | Integer)? opening_loc, ArgumentsNode? arguments, (Location | Integer)? closing_loc, (Location | Integer)? equal_loc, (BlockNode | BlockArgumentNode)? block) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, name, message_loc, opening_loc, arguments, closing_loc, equal_loc, block)
       @source = source
       @node_id = node_id
@@ -5063,7 +5063,7 @@ module Prism
 
     # Initialize a new CallOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? receiver, Location? call_operator_loc, Location? message_loc, Symbol read_name, Symbol write_name, Symbol binary_operator, Location binary_operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? receiver, (Location | Integer)? call_operator_loc, (Location | Integer)? message_loc, Symbol read_name, Symbol write_name, Symbol binary_operator, Location | Integer binary_operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, message_loc, read_name, write_name, binary_operator, binary_operator_loc, value)
       @source = source
       @node_id = node_id
@@ -5452,7 +5452,7 @@ module Prism
 
     # Initialize a new CallOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? receiver, Location? call_operator_loc, Location? message_loc, Symbol read_name, Symbol write_name, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? receiver, (Location | Integer)? call_operator_loc, (Location | Integer)? message_loc, Symbol read_name, Symbol write_name, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, message_loc, read_name, write_name, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -5837,7 +5837,7 @@ module Prism
 
     # Initialize a new CallTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node receiver, Location call_operator_loc, Symbol name, Location message_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node receiver, Location | Integer call_operator_loc, Symbol name, Location | Integer message_loc) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, name, message_loc)
       @source = source
       @node_id = node_id
@@ -6116,7 +6116,7 @@ module Prism
 
     # Initialize a new CapturePatternNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node value, LocalVariableTargetNode target, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node value, LocalVariableTargetNode target, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, value, target, operator_loc)
       @source = source
       @node_id = node_id
@@ -6324,7 +6324,7 @@ module Prism
 
     # Initialize a new CaseMatchNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? predicate, Array[InNode] conditions, ElseNode? else_clause, Location case_keyword_loc, Location end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? predicate, Array[InNode] conditions, ElseNode? else_clause, Location | Integer case_keyword_loc, Location | Integer end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, predicate, conditions, else_clause, case_keyword_loc, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -6601,7 +6601,7 @@ module Prism
 
     # Initialize a new CaseNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? predicate, Array[WhenNode] conditions, ElseNode? else_clause, Location case_keyword_loc, Location end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? predicate, Array[WhenNode] conditions, ElseNode? else_clause, Location | Integer case_keyword_loc, Location | Integer end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, predicate, conditions, else_clause, case_keyword_loc, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -6879,7 +6879,7 @@ module Prism
 
     # Initialize a new ClassNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Symbol] locals, Location class_keyword_loc, (ConstantReadNode | ConstantPathNode) constant_path, Location? inheritance_operator_loc, Prism::node? superclass, (StatementsNode | BeginNode)? body, Location end_keyword_loc, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Symbol] locals, Location | Integer class_keyword_loc, (ConstantReadNode | ConstantPathNode) constant_path, (Location | Integer)? inheritance_operator_loc, Prism::node? superclass, (StatementsNode | BeginNode)? body, Location | Integer end_keyword_loc, Symbol name) -> void
     def initialize(source, node_id, location, flags, locals, class_keyword_loc, constant_path, inheritance_operator_loc, superclass, body, end_keyword_loc, name)
       @source = source
       @node_id = node_id
@@ -7226,7 +7226,7 @@ module Prism
 
     # Initialize a new ClassVariableAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -7463,7 +7463,7 @@ module Prism
 
     # Initialize a new ClassVariableOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
     def initialize(source, node_id, location, flags, name, name_loc, binary_operator_loc, value, binary_operator)
       @source = source
       @node_id = node_id
@@ -7673,7 +7673,7 @@ module Prism
 
     # Initialize a new ClassVariableOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -7878,7 +7878,7 @@ module Prism
 
     # Initialize a new ClassVariableReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -8016,7 +8016,7 @@ module Prism
 
     # Initialize a new ClassVariableTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -8149,7 +8149,7 @@ module Prism
 
     # Initialize a new ClassVariableWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Prism::node value, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Prism::node value, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, value, operator_loc)
       @source = source
       @node_id = node_id
@@ -8389,7 +8389,7 @@ module Prism
 
     # Initialize a new ConstantAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -8598,7 +8598,7 @@ module Prism
 
     # Initialize a new ConstantOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
     def initialize(source, node_id, location, flags, name, name_loc, binary_operator_loc, value, binary_operator)
       @source = source
       @node_id = node_id
@@ -8808,7 +8808,7 @@ module Prism
 
     # Initialize a new ConstantOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -9015,7 +9015,7 @@ module Prism
 
     # Initialize a new ConstantPathAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ConstantPathNode target, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ConstantPathNode target, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, target, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -9199,7 +9199,7 @@ module Prism
 
     # Initialize a new ConstantPathNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? parent, Symbol? name, Location delimiter_loc, Location name_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? parent, Symbol? name, Location | Integer delimiter_loc, Location | Integer name_loc) -> void
     def initialize(source, node_id, location, flags, parent, name, delimiter_loc, name_loc)
       @source = source
       @node_id = node_id
@@ -9442,7 +9442,7 @@ module Prism
 
     # Initialize a new ConstantPathOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ConstantPathNode target, Location binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ConstantPathNode target, Location | Integer binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
     def initialize(source, node_id, location, flags, target, binary_operator_loc, value, binary_operator)
       @source = source
       @node_id = node_id
@@ -9627,7 +9627,7 @@ module Prism
 
     # Initialize a new ConstantPathOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ConstantPathNode target, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ConstantPathNode target, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, target, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -9811,7 +9811,7 @@ module Prism
 
     # Initialize a new ConstantPathTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? parent, Symbol? name, Location delimiter_loc, Location name_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? parent, Symbol? name, Location | Integer delimiter_loc, Location | Integer name_loc) -> void
     def initialize(source, node_id, location, flags, parent, name, delimiter_loc, name_loc)
       @source = source
       @node_id = node_id
@@ -10026,7 +10026,7 @@ module Prism
 
     # Initialize a new ConstantPathWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ConstantPathNode target, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ConstantPathNode target, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, target, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -10231,7 +10231,7 @@ module Prism
 
     # Initialize a new ConstantReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -10369,7 +10369,7 @@ module Prism
 
     # Initialize a new ConstantTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -10502,7 +10502,7 @@ module Prism
 
     # Initialize a new ConstantWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Prism::node value, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Prism::node value, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, value, operator_loc)
       @source = source
       @node_id = node_id
@@ -10751,7 +10751,7 @@ module Prism
 
     # Initialize a new DefNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Prism::node? receiver, ParametersNode? parameters, (StatementsNode | BeginNode)? body, Array[Symbol] locals, Location def_keyword_loc, Location? operator_loc, Location? lparen_loc, Location? rparen_loc, Location? equal_loc, Location? end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Prism::node? receiver, ParametersNode? parameters, (StatementsNode | BeginNode)? body, Array[Symbol] locals, Location | Integer def_keyword_loc, (Location | Integer)? operator_loc, (Location | Integer)? lparen_loc, (Location | Integer)? rparen_loc, (Location | Integer)? equal_loc, (Location | Integer)? end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, receiver, parameters, body, locals, def_keyword_loc, operator_loc, lparen_loc, rparen_loc, equal_loc, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -11210,7 +11210,7 @@ module Prism
 
     # Initialize a new DefinedNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location? lparen_loc, Prism::node value, Location? rparen_loc, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (Location | Integer)? lparen_loc, Prism::node value, (Location | Integer)? rparen_loc, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, lparen_loc, value, rparen_loc, keyword_loc)
       @source = source
       @node_id = node_id
@@ -11461,7 +11461,7 @@ module Prism
 
     # Initialize a new ElseNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location else_keyword_loc, StatementsNode? statements, Location? end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer else_keyword_loc, StatementsNode? statements, (Location | Integer)? end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, else_keyword_loc, statements, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -11673,7 +11673,7 @@ module Prism
 
     # Initialize a new EmbeddedStatementsNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, StatementsNode? statements, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, StatementsNode? statements, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, opening_loc, statements, closing_loc)
       @source = source
       @node_id = node_id
@@ -11879,7 +11879,7 @@ module Prism
 
     # Initialize a new EmbeddedVariableNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location operator_loc, (InstanceVariableReadNode | ClassVariableReadNode | GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode) variable) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer operator_loc, (InstanceVariableReadNode | ClassVariableReadNode | GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode) variable) -> void
     def initialize(source, node_id, location, flags, operator_loc, variable)
       @source = source
       @node_id = node_id
@@ -12052,7 +12052,7 @@ module Prism
 
     # Initialize a new EnsureNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location ensure_keyword_loc, StatementsNode? statements, Location end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer ensure_keyword_loc, StatementsNode? statements, Location | Integer end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, ensure_keyword_loc, statements, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -12250,7 +12250,7 @@ module Prism
 
     # Initialize a new ErrorRecoveryNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? unexpected) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? unexpected) -> void
     def initialize(source, node_id, location, flags, unexpected)
       @source = source
       @node_id = node_id
@@ -12382,7 +12382,7 @@ module Prism
 
     # Initialize a new FalseNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -12513,7 +12513,7 @@ module Prism
 
     # Initialize a new FindPatternNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (ConstantPathNode | ConstantReadNode)? constant, SplatNode left, Array[Prism::node] requireds, SplatNode right, Location? opening_loc, Location? closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (ConstantPathNode | ConstantReadNode)? constant, SplatNode left, Array[Prism::node] requireds, SplatNode right, (Location | Integer)? opening_loc, (Location | Integer)? closing_loc) -> void
     def initialize(source, node_id, location, flags, constant, left, requireds, right, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -12833,7 +12833,7 @@ module Prism
 
     # Initialize a new FlipFlopNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? left, Prism::node? right, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? left, Prism::node? right, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, left, right, operator_loc)
       @source = source
       @node_id = node_id
@@ -13026,7 +13026,7 @@ module Prism
 
     # Initialize a new FloatNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Float value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Float value) -> void
     def initialize(source, node_id, location, flags, value)
       @source = source
       @node_id = node_id
@@ -13162,7 +13162,7 @@ module Prism
 
     # Initialize a new ForNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode) index, Prism::node collection, StatementsNode? statements, Location for_keyword_loc, Location in_keyword_loc, Location? do_keyword_loc, Location end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode) index, Prism::node collection, StatementsNode? statements, Location | Integer for_keyword_loc, Location | Integer in_keyword_loc, (Location | Integer)? do_keyword_loc, Location | Integer end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, index, collection, statements, for_keyword_loc, in_keyword_loc, do_keyword_loc, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -13526,7 +13526,7 @@ module Prism
 
     # Initialize a new ForwardingArgumentsNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -13643,7 +13643,7 @@ module Prism
 
     # Initialize a new ForwardingParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -13766,7 +13766,7 @@ module Prism
 
     # Initialize a new ForwardingSuperNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location keyword_loc, BlockNode? block) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer keyword_loc, BlockNode? block) -> void
     def initialize(source, node_id, location, flags, keyword_loc, block)
       @source = source
       @node_id = node_id
@@ -13942,7 +13942,7 @@ module Prism
 
     # Initialize a new GlobalVariableAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -14151,7 +14151,7 @@ module Prism
 
     # Initialize a new GlobalVariableOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
     def initialize(source, node_id, location, flags, name, name_loc, binary_operator_loc, value, binary_operator)
       @source = source
       @node_id = node_id
@@ -14361,7 +14361,7 @@ module Prism
 
     # Initialize a new GlobalVariableOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -14566,7 +14566,7 @@ module Prism
 
     # Initialize a new GlobalVariableReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -14704,7 +14704,7 @@ module Prism
 
     # Initialize a new GlobalVariableTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -14837,7 +14837,7 @@ module Prism
 
     # Initialize a new GlobalVariableWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Prism::node value, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Prism::node value, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, value, operator_loc)
       @source = source
       @node_id = node_id
@@ -15076,7 +15076,7 @@ module Prism
 
     # Initialize a new HashNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, Array[AssocNode | AssocSplatNode] elements, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, Array[AssocNode | AssocSplatNode] elements, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, opening_loc, elements, closing_loc)
       @source = source
       @node_id = node_id
@@ -15317,7 +15317,7 @@ module Prism
 
     # Initialize a new HashPatternNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (ConstantPathNode | ConstantReadNode)? constant, Array[AssocNode] elements, (AssocSplatNode | NoKeywordsParameterNode)? rest, Location? opening_loc, Location? closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (ConstantPathNode | ConstantReadNode)? constant, Array[AssocNode] elements, (AssocSplatNode | NoKeywordsParameterNode)? rest, (Location | Integer)? opening_loc, (Location | Integer)? closing_loc) -> void
     def initialize(source, node_id, location, flags, constant, elements, rest, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -15624,7 +15624,7 @@ module Prism
 
     # Initialize a new IfNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location? if_keyword_loc, Prism::node predicate, Location? then_keyword_loc, StatementsNode? statements, (ElseNode | IfNode)? subsequent, Location? end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (Location | Integer)? if_keyword_loc, Prism::node predicate, (Location | Integer)? then_keyword_loc, StatementsNode? statements, (ElseNode | IfNode)? subsequent, (Location | Integer)? end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, if_keyword_loc, predicate, then_keyword_loc, statements, subsequent, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -15980,7 +15980,7 @@ module Prism
 
     # Initialize a new ImaginaryNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (FloatNode | IntegerNode | RationalNode) numeric) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (FloatNode | IntegerNode | RationalNode) numeric) -> void
     def initialize(source, node_id, location, flags, numeric)
       @source = source
       @node_id = node_id
@@ -16117,7 +16117,7 @@ module Prism
 
     # Initialize a new ImplicitNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (LocalVariableReadNode | ItLocalVariableReadNode | CallNode | ConstantReadNode | LocalVariableTargetNode) value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (LocalVariableReadNode | ItLocalVariableReadNode | CallNode | ConstantReadNode | LocalVariableTargetNode) value) -> void
     def initialize(source, node_id, location, flags, value)
       @source = source
       @node_id = node_id
@@ -16256,7 +16256,7 @@ module Prism
 
     # Initialize a new ImplicitRestNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -16376,7 +16376,7 @@ module Prism
 
     # Initialize a new InNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node pattern, StatementsNode? statements, Location in_keyword_loc, Location? then_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node pattern, StatementsNode? statements, Location | Integer in_keyword_loc, (Location | Integer)? then_keyword_loc) -> void
     def initialize(source, node_id, location, flags, pattern, statements, in_keyword_loc, then_keyword_loc)
       @source = source
       @node_id = node_id
@@ -16608,7 +16608,7 @@ module Prism
 
     # Initialize a new IndexAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? receiver, Location? call_operator_loc, Location opening_loc, ArgumentsNode? arguments, Location closing_loc, BlockArgumentNode? block, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? receiver, (Location | Integer)? call_operator_loc, Location | Integer opening_loc, ArgumentsNode? arguments, Location | Integer closing_loc, BlockArgumentNode? block, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, opening_loc, arguments, closing_loc, block, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -16976,7 +16976,7 @@ module Prism
 
     # Initialize a new IndexOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? receiver, Location? call_operator_loc, Location opening_loc, ArgumentsNode? arguments, Location closing_loc, BlockArgumentNode? block, Symbol binary_operator, Location binary_operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? receiver, (Location | Integer)? call_operator_loc, Location | Integer opening_loc, ArgumentsNode? arguments, Location | Integer closing_loc, BlockArgumentNode? block, Symbol binary_operator, Location | Integer binary_operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, opening_loc, arguments, closing_loc, block, binary_operator, binary_operator_loc, value)
       @source = source
       @node_id = node_id
@@ -17345,7 +17345,7 @@ module Prism
 
     # Initialize a new IndexOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? receiver, Location? call_operator_loc, Location opening_loc, ArgumentsNode? arguments, Location closing_loc, BlockArgumentNode? block, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? receiver, (Location | Integer)? call_operator_loc, Location | Integer opening_loc, ArgumentsNode? arguments, Location | Integer closing_loc, BlockArgumentNode? block, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, receiver, call_operator_loc, opening_loc, arguments, closing_loc, block, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -17717,7 +17717,7 @@ module Prism
 
     # Initialize a new IndexTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node receiver, Location opening_loc, ArgumentsNode? arguments, Location closing_loc, BlockArgumentNode? block) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node receiver, Location | Integer opening_loc, ArgumentsNode? arguments, Location | Integer closing_loc, BlockArgumentNode? block) -> void
     def initialize(source, node_id, location, flags, receiver, opening_loc, arguments, closing_loc, block)
       @source = source
       @node_id = node_id
@@ -17988,7 +17988,7 @@ module Prism
 
     # Initialize a new InstanceVariableAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -18197,7 +18197,7 @@ module Prism
 
     # Initialize a new InstanceVariableOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer binary_operator_loc, Prism::node value, Symbol binary_operator) -> void
     def initialize(source, node_id, location, flags, name, name_loc, binary_operator_loc, value, binary_operator)
       @source = source
       @node_id = node_id
@@ -18407,7 +18407,7 @@ module Prism
 
     # Initialize a new InstanceVariableOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -18612,7 +18612,7 @@ module Prism
 
     # Initialize a new InstanceVariableReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -18750,7 +18750,7 @@ module Prism
 
     # Initialize a new InstanceVariableTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -18883,7 +18883,7 @@ module Prism
 
     # Initialize a new InstanceVariableWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Prism::node value, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Prism::node value, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, value, operator_loc)
       @source = source
       @node_id = node_id
@@ -19120,7 +19120,7 @@ module Prism
 
     # Initialize a new IntegerNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Integer value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Integer value) -> void
     def initialize(source, node_id, location, flags, value)
       @source = source
       @node_id = node_id
@@ -19285,7 +19285,7 @@ module Prism
 
     # Initialize a new InterpolatedMatchLastLineNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, opening_loc, parts, closing_loc)
       @source = source
       @node_id = node_id
@@ -19580,7 +19580,7 @@ module Prism
 
     # Initialize a new InterpolatedRegularExpressionNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, opening_loc, parts, closing_loc)
       @source = source
       @node_id = node_id
@@ -19875,7 +19875,7 @@ module Prism
 
     # Initialize a new InterpolatedStringNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location? opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode | InterpolatedStringNode] parts, Location? closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (Location | Integer)? opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode | InterpolatedStringNode] parts, (Location | Integer)? closing_loc) -> void
     def initialize(source, node_id, location, flags, opening_loc, parts, closing_loc)
       @source = source
       @node_id = node_id
@@ -20108,7 +20108,7 @@ module Prism
 
     # Initialize a new InterpolatedSymbolNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location? opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, Location? closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (Location | Integer)? opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, (Location | Integer)? closing_loc) -> void
     def initialize(source, node_id, location, flags, opening_loc, parts, closing_loc)
       @source = source
       @node_id = node_id
@@ -20324,7 +20324,7 @@ module Prism
 
     # Initialize a new InterpolatedXStringNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, Array[StringNode | EmbeddedStatementsNode | EmbeddedVariableNode] parts, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, opening_loc, parts, closing_loc)
       @source = source
       @node_id = node_id
@@ -20527,7 +20527,7 @@ module Prism
 
     # Initialize a new ItLocalVariableReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -20643,7 +20643,7 @@ module Prism
 
     # Initialize a new ItParametersNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -20760,7 +20760,7 @@ module Prism
 
     # Initialize a new KeywordHashNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[AssocNode | AssocSplatNode] elements) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[AssocNode | AssocSplatNode] elements) -> void
     def initialize(source, node_id, location, flags, elements)
       @source = source
       @node_id = node_id
@@ -20904,7 +20904,7 @@ module Prism
 
     # Initialize a new KeywordRestParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol? name, Location? name_loc, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol? name, (Location | Integer)? name_loc, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc)
       @source = source
       @node_id = node_id
@@ -21114,7 +21114,7 @@ module Prism
 
     # Initialize a new LambdaNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Symbol] locals, Location operator_loc, Location opening_loc, Location closing_loc, (BlockParametersNode | NumberedParametersNode | ItParametersNode)? parameters, (StatementsNode | BeginNode)? body) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Symbol] locals, Location | Integer operator_loc, Location | Integer opening_loc, Location | Integer closing_loc, (BlockParametersNode | NumberedParametersNode | ItParametersNode)? parameters, (StatementsNode | BeginNode)? body) -> void
     def initialize(source, node_id, location, flags, locals, operator_loc, opening_loc, closing_loc, parameters, body)
       @source = source
       @node_id = node_id
@@ -21388,7 +21388,7 @@ module Prism
 
     # Initialize a new LocalVariableAndWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location name_loc, Location operator_loc, Prism::node value, Symbol name, Integer depth) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value, Symbol name, Integer depth) -> void
     def initialize(source, node_id, location, flags, name_loc, operator_loc, value, name, depth)
       @source = source
       @node_id = node_id
@@ -21611,7 +21611,7 @@ module Prism
 
     # Initialize a new LocalVariableOperatorWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location name_loc, Location binary_operator_loc, Prism::node value, Symbol name, Symbol binary_operator, Integer depth) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer name_loc, Location | Integer binary_operator_loc, Prism::node value, Symbol name, Symbol binary_operator, Integer depth) -> void
     def initialize(source, node_id, location, flags, name_loc, binary_operator_loc, value, name, binary_operator, depth)
       @source = source
       @node_id = node_id
@@ -21835,7 +21835,7 @@ module Prism
 
     # Initialize a new LocalVariableOrWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location name_loc, Location operator_loc, Prism::node value, Symbol name, Integer depth) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value, Symbol name, Integer depth) -> void
     def initialize(source, node_id, location, flags, name_loc, operator_loc, value, name, depth)
       @source = source
       @node_id = node_id
@@ -22054,7 +22054,7 @@ module Prism
 
     # Initialize a new LocalVariableReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Integer depth) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Integer depth) -> void
     def initialize(source, node_id, location, flags, name, depth)
       @source = source
       @node_id = node_id
@@ -22227,7 +22227,7 @@ module Prism
 
     # Initialize a new LocalVariableTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Integer depth) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Integer depth) -> void
     def initialize(source, node_id, location, flags, name, depth)
       @source = source
       @node_id = node_id
@@ -22374,7 +22374,7 @@ module Prism
 
     # Initialize a new LocalVariableWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Integer depth, Location name_loc, Prism::node value, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Integer depth, Location | Integer name_loc, Prism::node value, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, depth, name_loc, value, operator_loc)
       @source = source
       @node_id = node_id
@@ -22645,7 +22645,7 @@ module Prism
 
     # Initialize a new MatchLastLineNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, Location content_loc, Location closing_loc, String unescaped) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, Location | Integer content_loc, Location | Integer closing_loc, String unescaped) -> void
     def initialize(source, node_id, location, flags, opening_loc, content_loc, closing_loc, unescaped)
       @source = source
       @node_id = node_id
@@ -22974,7 +22974,7 @@ module Prism
 
     # Initialize a new MatchPredicateNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node value, Prism::node pattern, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node value, Prism::node pattern, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, value, pattern, keyword_loc)
       @source = source
       @node_id = node_id
@@ -23157,7 +23157,7 @@ module Prism
 
     # Initialize a new MatchRequiredNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node value, Prism::node pattern, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node value, Prism::node pattern, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, value, pattern, operator_loc)
       @source = source
       @node_id = node_id
@@ -23423,7 +23423,7 @@ module Prism
 
     # Initialize a new MatchWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, CallNode call, Array[LocalVariableTargetNode] targets) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, CallNode call, Array[LocalVariableTargetNode] targets) -> void
     def initialize(source, node_id, location, flags, call, targets)
       @source = source
       @node_id = node_id
@@ -23574,7 +23574,7 @@ module Prism
 
     # Initialize a new ModuleNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Symbol] locals, Location module_keyword_loc, (ConstantReadNode | ConstantPathNode) constant_path, (StatementsNode | BeginNode)? body, Location end_keyword_loc, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Symbol] locals, Location | Integer module_keyword_loc, (ConstantReadNode | ConstantPathNode) constant_path, (StatementsNode | BeginNode)? body, Location | Integer end_keyword_loc, Symbol name) -> void
     def initialize(source, node_id, location, flags, locals, module_keyword_loc, constant_path, body, end_keyword_loc, name)
       @source = source
       @node_id = node_id
@@ -23834,7 +23834,7 @@ module Prism
 
     # Initialize a new MultiTargetNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode | RequiredParameterNode] lefts, (ImplicitRestNode | SplatNode)? rest, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode | RequiredParameterNode] rights, Location? lparen_loc, Location? rparen_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode | RequiredParameterNode] lefts, (ImplicitRestNode | SplatNode)? rest, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode | RequiredParameterNode] rights, (Location | Integer)? lparen_loc, (Location | Integer)? rparen_loc) -> void
     def initialize(source, node_id, location, flags, lefts, rest, rights, lparen_loc, rparen_loc)
       @source = source
       @node_id = node_id
@@ -24149,7 +24149,7 @@ module Prism
 
     # Initialize a new MultiWriteNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode] lefts, (ImplicitRestNode | SplatNode)? rest, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode] rights, Location? lparen_loc, Location? rparen_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode] lefts, (ImplicitRestNode | SplatNode)? rest, Array[LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode | MultiTargetNode] rights, (Location | Integer)? lparen_loc, (Location | Integer)? rparen_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, lefts, rest, rights, lparen_loc, rparen_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -24524,7 +24524,7 @@ module Prism
 
     # Initialize a new NextNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ArgumentsNode? arguments, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ArgumentsNode? arguments, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, arguments, keyword_loc)
       @source = source
       @node_id = node_id
@@ -24692,7 +24692,7 @@ module Prism
 
     # Initialize a new NilNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -24811,7 +24811,7 @@ module Prism
 
     # Initialize a new NoBlockParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location operator_loc, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer operator_loc, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, operator_loc, keyword_loc)
       @source = source
       @node_id = node_id
@@ -25002,7 +25002,7 @@ module Prism
 
     # Initialize a new NoKeywordsParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location operator_loc, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer operator_loc, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, operator_loc, keyword_loc)
       @source = source
       @node_id = node_id
@@ -25191,7 +25191,7 @@ module Prism
 
     # Initialize a new NumberedParametersNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Integer maximum) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Integer maximum) -> void
     def initialize(source, node_id, location, flags, maximum)
       @source = source
       @node_id = node_id
@@ -25321,7 +25321,7 @@ module Prism
 
     # Initialize a new NumberedReferenceReadNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Integer number) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Integer number) -> void
     def initialize(source, node_id, location, flags, number)
       @source = source
       @node_id = node_id
@@ -25464,7 +25464,7 @@ module Prism
 
     # Initialize a new OptionalKeywordParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, value)
       @source = source
       @node_id = node_id
@@ -25646,7 +25646,7 @@ module Prism
 
     # Initialize a new OptionalParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc, Location operator_loc, Prism::node value) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc, Location | Integer operator_loc, Prism::node value) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc, value)
       @source = source
       @node_id = node_id
@@ -25862,7 +25862,7 @@ module Prism
 
     # Initialize a new OrNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node left, Prism::node right, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node left, Prism::node right, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, left, right, operator_loc)
       @source = source
       @node_id = node_id
@@ -26077,7 +26077,7 @@ module Prism
 
     # Initialize a new ParametersNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[RequiredParameterNode | MultiTargetNode] requireds, Array[OptionalParameterNode] optionals, (RestParameterNode | ImplicitRestNode)? rest, Array[RequiredParameterNode | MultiTargetNode] posts, Array[RequiredKeywordParameterNode | OptionalKeywordParameterNode] keywords, (KeywordRestParameterNode | ForwardingParameterNode | NoKeywordsParameterNode)? keyword_rest, (BlockParameterNode | NoBlockParameterNode)? block) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[RequiredParameterNode | MultiTargetNode] requireds, Array[OptionalParameterNode] optionals, (RestParameterNode | ImplicitRestNode)? rest, Array[RequiredParameterNode | MultiTargetNode] posts, Array[RequiredKeywordParameterNode | OptionalKeywordParameterNode] keywords, (KeywordRestParameterNode | ForwardingParameterNode | NoKeywordsParameterNode)? keyword_rest, (BlockParameterNode | NoBlockParameterNode)? block) -> void
     def initialize(source, node_id, location, flags, requireds, optionals, rest, posts, keywords, keyword_rest, block)
       @source = source
       @node_id = node_id
@@ -26306,7 +26306,7 @@ module Prism
 
     # Initialize a new ParenthesesNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? body, Location opening_loc, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? body, Location | Integer opening_loc, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, body, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -26523,7 +26523,7 @@ module Prism
 
     # Initialize a new PinnedExpressionNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node expression, Location operator_loc, Location lparen_loc, Location rparen_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node expression, Location | Integer operator_loc, Location | Integer lparen_loc, Location | Integer rparen_loc) -> void
     def initialize(source, node_id, location, flags, expression, operator_loc, lparen_loc, rparen_loc)
       @source = source
       @node_id = node_id
@@ -26791,7 +26791,7 @@ module Prism
 
     # Initialize a new PinnedVariableNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (LocalVariableReadNode | InstanceVariableReadNode | ClassVariableReadNode | GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode | ItLocalVariableReadNode) variable, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (LocalVariableReadNode | InstanceVariableReadNode | ClassVariableReadNode | GlobalVariableReadNode | BackReferenceReadNode | NumberedReferenceReadNode | ItLocalVariableReadNode) variable, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, variable, operator_loc)
       @source = source
       @node_id = node_id
@@ -26975,7 +26975,7 @@ module Prism
 
     # Initialize a new PostExecutionNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, StatementsNode? statements, Location keyword_loc, Location opening_loc, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, StatementsNode? statements, Location | Integer keyword_loc, Location | Integer opening_loc, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, statements, keyword_loc, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -27219,7 +27219,7 @@ module Prism
 
     # Initialize a new PreExecutionNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, StatementsNode? statements, Location keyword_loc, Location opening_loc, Location closing_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, StatementsNode? statements, Location | Integer keyword_loc, Location | Integer opening_loc, Location | Integer closing_loc) -> void
     def initialize(source, node_id, location, flags, statements, keyword_loc, opening_loc, closing_loc)
       @source = source
       @node_id = node_id
@@ -27454,7 +27454,7 @@ module Prism
 
     # Initialize a new ProgramNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Symbol] locals, StatementsNode statements) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Symbol] locals, StatementsNode statements) -> void
     def initialize(source, node_id, location, flags, locals, statements)
       @source = source
       @node_id = node_id
@@ -27604,7 +27604,7 @@ module Prism
 
     # Initialize a new RangeNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node? left, Prism::node? right, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node? left, Prism::node? right, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, left, right, operator_loc)
       @source = source
       @node_id = node_id
@@ -27819,7 +27819,7 @@ module Prism
 
     # Initialize a new RationalNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Integer numerator, Integer denominator) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Integer numerator, Integer denominator) -> void
     def initialize(source, node_id, location, flags, numerator, denominator)
       @source = source
       @node_id = node_id
@@ -28006,7 +28006,7 @@ module Prism
 
     # Initialize a new RedoNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -28126,7 +28126,7 @@ module Prism
 
     # Initialize a new RegularExpressionNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, Location content_loc, Location closing_loc, String unescaped) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, Location | Integer content_loc, Location | Integer closing_loc, String unescaped) -> void
     def initialize(source, node_id, location, flags, opening_loc, content_loc, closing_loc, unescaped)
       @source = source
       @node_id = node_id
@@ -28455,7 +28455,7 @@ module Prism
 
     # Initialize a new RequiredKeywordParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name, Location name_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name, Location | Integer name_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc)
       @source = source
       @node_id = node_id
@@ -28620,7 +28620,7 @@ module Prism
 
     # Initialize a new RequiredParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol name) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol name) -> void
     def initialize(source, node_id, location, flags, name)
       @source = source
       @node_id = node_id
@@ -28761,7 +28761,7 @@ module Prism
 
     # Initialize a new RescueModifierNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Prism::node expression, Location keyword_loc, Prism::node rescue_expression) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Prism::node expression, Location | Integer keyword_loc, Prism::node rescue_expression) -> void
     def initialize(source, node_id, location, flags, expression, keyword_loc, rescue_expression)
       @source = source
       @node_id = node_id
@@ -28953,7 +28953,7 @@ module Prism
 
     # Initialize a new RescueNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location keyword_loc, Array[Prism::node] exceptions, Location? operator_loc, (LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode)? reference, Location? then_keyword_loc, StatementsNode? statements, RescueNode? subsequent) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer keyword_loc, Array[Prism::node] exceptions, (Location | Integer)? operator_loc, (LocalVariableTargetNode | InstanceVariableTargetNode | ClassVariableTargetNode | GlobalVariableTargetNode | ConstantTargetNode | ConstantPathTargetNode | CallTargetNode | IndexTargetNode)? reference, (Location | Integer)? then_keyword_loc, StatementsNode? statements, RescueNode? subsequent) -> void
     def initialize(source, node_id, location, flags, keyword_loc, exceptions, operator_loc, reference, then_keyword_loc, statements, subsequent)
       @source = source
       @node_id = node_id
@@ -29253,7 +29253,7 @@ module Prism
 
     # Initialize a new RestParameterNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Symbol? name, Location? name_loc, Location operator_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Symbol? name, (Location | Integer)? name_loc, Location | Integer operator_loc) -> void
     def initialize(source, node_id, location, flags, name, name_loc, operator_loc)
       @source = source
       @node_id = node_id
@@ -29457,7 +29457,7 @@ module Prism
 
     # Initialize a new RetryNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -29575,7 +29575,7 @@ module Prism
 
     # Initialize a new ReturnNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location keyword_loc, ArgumentsNode? arguments) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer keyword_loc, ArgumentsNode? arguments) -> void
     def initialize(source, node_id, location, flags, keyword_loc, arguments)
       @source = source
       @node_id = node_id
@@ -29743,7 +29743,7 @@ module Prism
 
     # Initialize a new SelfNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -29861,7 +29861,7 @@ module Prism
 
     # Initialize a new ShareableConstantNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, (ConstantWriteNode | ConstantAndWriteNode | ConstantOrWriteNode | ConstantOperatorWriteNode | ConstantPathWriteNode | ConstantPathAndWriteNode | ConstantPathOrWriteNode | ConstantPathOperatorWriteNode) write) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (ConstantWriteNode | ConstantAndWriteNode | ConstantOrWriteNode | ConstantOperatorWriteNode | ConstantPathWriteNode | ConstantPathAndWriteNode | ConstantPathOrWriteNode | ConstantPathOperatorWriteNode) write) -> void
     def initialize(source, node_id, location, flags, write)
       @source = source
       @node_id = node_id
@@ -30022,7 +30022,7 @@ module Prism
 
     # Initialize a new SingletonClassNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Symbol] locals, Location class_keyword_loc, Location operator_loc, Prism::node expression, (StatementsNode | BeginNode)? body, Location end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Symbol] locals, Location | Integer class_keyword_loc, Location | Integer operator_loc, Prism::node expression, (StatementsNode | BeginNode)? body, Location | Integer end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, locals, class_keyword_loc, operator_loc, expression, body, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -30291,7 +30291,7 @@ module Prism
 
     # Initialize a new SourceEncodingNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -30408,7 +30408,7 @@ module Prism
 
     # Initialize a new SourceFileNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, String filepath) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, String filepath) -> void
     def initialize(source, node_id, location, flags, filepath)
       @source = source
       @node_id = node_id
@@ -30570,7 +30570,7 @@ module Prism
 
     # Initialize a new SourceLineNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -30688,7 +30688,7 @@ module Prism
 
     # Initialize a new SplatNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location operator_loc, Prism::node? expression) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer operator_loc, Prism::node? expression) -> void
     def initialize(source, node_id, location, flags, operator_loc, expression)
       @source = source
       @node_id = node_id
@@ -30857,7 +30857,7 @@ module Prism
 
     # Initialize a new StatementsNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[Prism::node] body) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[Prism::node] body) -> void
     def initialize(source, node_id, location, flags, body)
       @source = source
       @node_id = node_id
@@ -31015,7 +31015,7 @@ module Prism
 
     # Initialize a new StringNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location? opening_loc, Location content_loc, Location? closing_loc, String unescaped) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (Location | Integer)? opening_loc, Location | Integer content_loc, (Location | Integer)? closing_loc, String unescaped) -> void
     def initialize(source, node_id, location, flags, opening_loc, content_loc, closing_loc, unescaped)
       @source = source
       @node_id = node_id
@@ -31305,7 +31305,7 @@ module Prism
 
     # Initialize a new SuperNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location keyword_loc, Location? lparen_loc, ArgumentsNode? arguments, Location? rparen_loc, (BlockNode | BlockArgumentNode)? block) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer keyword_loc, (Location | Integer)? lparen_loc, ArgumentsNode? arguments, (Location | Integer)? rparen_loc, (BlockNode | BlockArgumentNode)? block) -> void
     def initialize(source, node_id, location, flags, keyword_loc, lparen_loc, arguments, rparen_loc, block)
       @source = source
       @node_id = node_id
@@ -31577,7 +31577,7 @@ module Prism
 
     # Initialize a new SymbolNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location? opening_loc, Location content_loc, Location? closing_loc, String unescaped) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, (Location | Integer)? opening_loc, Location | Integer content_loc, (Location | Integer)? closing_loc, String unescaped) -> void
     def initialize(source, node_id, location, flags, opening_loc, content_loc, closing_loc, unescaped)
       @source = source
       @node_id = node_id
@@ -31849,7 +31849,7 @@ module Prism
 
     # Initialize a new TrueNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, ) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, ) -> void
     def initialize(source, node_id, location, flags)
       @source = source
       @node_id = node_id
@@ -31967,7 +31967,7 @@ module Prism
 
     # Initialize a new UndefNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Array[SymbolNode | InterpolatedSymbolNode] names, Location keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Array[SymbolNode | InterpolatedSymbolNode] names, Location | Integer keyword_loc) -> void
     def initialize(source, node_id, location, flags, names, keyword_loc)
       @source = source
       @node_id = node_id
@@ -32143,7 +32143,7 @@ module Prism
 
     # Initialize a new UnlessNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location unless_keyword_loc, Prism::node predicate, Location? then_keyword_loc, StatementsNode? statements, ElseNode? else_clause, Location? end_keyword_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer unless_keyword_loc, Prism::node predicate, (Location | Integer)? then_keyword_loc, StatementsNode? statements, ElseNode? else_clause, (Location | Integer)? end_keyword_loc) -> void
     def initialize(source, node_id, location, flags, unless_keyword_loc, predicate, then_keyword_loc, statements, else_clause, end_keyword_loc)
       @source = source
       @node_id = node_id
@@ -32480,7 +32480,7 @@ module Prism
 
     # Initialize a new UntilNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location until_keyword_loc, Location? do_keyword_loc, Location? end_keyword_loc, Prism::node predicate, StatementsNode? statements) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer until_keyword_loc, (Location | Integer)? do_keyword_loc, (Location | Integer)? end_keyword_loc, Prism::node predicate, StatementsNode? statements) -> void
     def initialize(source, node_id, location, flags, until_keyword_loc, do_keyword_loc, end_keyword_loc, predicate, statements)
       @source = source
       @node_id = node_id
@@ -32760,7 +32760,7 @@ module Prism
 
     # Initialize a new WhenNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location when_keyword_loc, Array[Prism::node] conditions, Location? then_keyword_loc, StatementsNode? statements) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer when_keyword_loc, Array[Prism::node] conditions, (Location | Integer)? then_keyword_loc, StatementsNode? statements) -> void
     def initialize(source, node_id, location, flags, when_keyword_loc, conditions, then_keyword_loc, statements)
       @source = source
       @node_id = node_id
@@ -32993,7 +32993,7 @@ module Prism
 
     # Initialize a new WhileNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location while_keyword_loc, Location? do_keyword_loc, Location? end_keyword_loc, Prism::node predicate, StatementsNode? statements) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer while_keyword_loc, (Location | Integer)? do_keyword_loc, (Location | Integer)? end_keyword_loc, Prism::node predicate, StatementsNode? statements) -> void
     def initialize(source, node_id, location, flags, while_keyword_loc, do_keyword_loc, end_keyword_loc, predicate, statements)
       @source = source
       @node_id = node_id
@@ -33271,7 +33271,7 @@ module Prism
 
     # Initialize a new XStringNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location opening_loc, Location content_loc, Location closing_loc, String unescaped) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer opening_loc, Location | Integer content_loc, Location | Integer closing_loc, String unescaped) -> void
     def initialize(source, node_id, location, flags, opening_loc, content_loc, closing_loc, unescaped)
       @source = source
       @node_id = node_id
@@ -33529,7 +33529,7 @@ module Prism
 
     # Initialize a new YieldNode node.
     #
-    #: (Source source, Integer node_id, Location location, Integer flags, Location keyword_loc, Location? lparen_loc, ArgumentsNode? arguments, Location? rparen_loc) -> void
+    #: (Source source, Integer node_id, Location | Integer location, Integer flags, Location | Integer keyword_loc, (Location | Integer)? lparen_loc, ArgumentsNode? arguments, (Location | Integer)? rparen_loc) -> void
     def initialize(source, node_id, location, flags, keyword_loc, lparen_loc, arguments, rparen_loc)
       @source = source
       @node_id = node_id
