@@ -39,6 +39,13 @@ export const CallNodeFlags = {
 };
 
 /**
+ * Flags for embedded statements nodes.
+ */
+export const EmbeddedStatementsNodeFlags = {
+  LITERAL_CONTENT: 1 << 2,
+};
+
+/**
  * Flags for nodes that have unescaped content.
  */
 export const EncodingFlags = {
@@ -57,11 +64,26 @@ export const IntegerBaseFlags = {
 };
 
 /**
- * Flags for interpolated string nodes that indicated mutability if they are also marked as literals.
+ * Flags for interpolated string nodes.
  */
 export const InterpolatedStringNodeFlags = {
   FROZEN: 1 << 2,
   MUTABLE: 1 << 3,
+  LITERAL_CONTENT: 1 << 4,
+};
+
+/**
+ * Flags for interpolated symbol nodes.
+ */
+export const InterpolatedSymbolNodeFlags = {
+  CONTAINS_INTERPOLATION: 1 << 2,
+};
+
+/**
+ * Flags for interpolated xstring nodes.
+ */
+export const InterpolatedXStringNodeFlags = {
+  LITERAL_CONTENT: 1 << 2,
 };
 
 /**
@@ -114,6 +136,7 @@ export const RegularExpressionFlags = {
   FORCED_UTF8_ENCODING: 1 << 10,
   FORCED_BINARY_ENCODING: 1 << 11,
   FORCED_US_ASCII_ENCODING: 1 << 12,
+  CONTAINS_INTERPOLATION: 1 << 13,
 };
 
 /**
@@ -695,6 +718,9 @@ export class ArgumentsNode {
 
 /**
  * Represents an array literal. This can be a regular array using brackets or a special array using % like %w or %i.
+ *
+ * When `static_literal?` is set, each evaluation can shallow-copy an array
+ * of precomputed elements.
  *
  *     [1, 2, 3]
  *     ^^^^^^^^^
@@ -5683,6 +5709,10 @@ export class ElseNode {
  *
  *     "foo #{bar}"
  *          ^^^^^^
+ *
+ * The `literal_content?` flag is set on `#{begin "a" end}`, which folds
+ * into the enclosing literal. A leading semicolon in `#{; "a"}` keeps
+ * the interpolation as a runtime expression.
  */
 export class EmbeddedStatementsNode {
   /**
@@ -5732,6 +5762,15 @@ export class EmbeddedStatementsNode {
     this.openingLoc = openingLoc;
     this.statements = statements;
     this.closingLoc = closingLoc;
+  }
+
+  /**
+   * True if this node has the LITERAL_CONTENT flag.
+   *
+   * @returns {boolean}
+   */
+  isLiteralContent() {
+    return (this.#flags & EmbeddedStatementsNodeFlags.LITERAL_CONTENT) !== 0;
   }
 
   /**
@@ -7505,6 +7544,10 @@ export class GlobalVariableWriteNode {
 
 /**
  * Represents a hash literal.
+ *
+ * When `static_literal?` is set, each evaluation can shallow-copy a hash
+ * of precomputed keys and values. Ruby freezes literal string keys, so
+ * `{"a" "b" => 1}` has the flag even when string literals are mutable.
  *
  *     { a => b }
  *     ^^^^^^^^^^
@@ -9887,6 +9930,15 @@ export class InterpolatedMatchLastLineNode {
   }
 
   /**
+   * True if this node has the CONTAINS_INTERPOLATION flag.
+   *
+   * @returns {boolean}
+   */
+  isContainsInterpolation() {
+    return (this.#flags & RegularExpressionFlags.CONTAINS_INTERPOLATION) !== 0;
+  }
+
+  /**
    * Accept a visitor for this node.
    *
    * @param {visitors.Visitor} visitor
@@ -10086,6 +10138,15 @@ export class InterpolatedRegularExpressionNode {
   }
 
   /**
+   * True if this node has the CONTAINS_INTERPOLATION flag.
+   *
+   * @returns {boolean}
+   */
+  isContainsInterpolation() {
+    return (this.#flags & RegularExpressionFlags.CONTAINS_INTERPOLATION) !== 0;
+  }
+
+  /**
    * Accept a visitor for this node.
    *
    * @param {visitors.Visitor} visitor
@@ -10134,6 +10195,10 @@ export class InterpolatedRegularExpressionNode {
  *
  *     "foo #{bar} baz"
  *     ^^^^^^^^^^^^^^^^
+ *
+ * Adjacent literals such as `"a" "b"` have `literal_content?` set. In
+ * `"a#{"b"}"`, only the interpolation has the flag. Dedenting a squiggly
+ * heredoc can fold such an interpolation into the surrounding literal.
  */
 export class InterpolatedStringNode {
   /**
@@ -10201,6 +10266,15 @@ export class InterpolatedStringNode {
    */
   isMutable() {
     return (this.#flags & InterpolatedStringNodeFlags.MUTABLE) !== 0;
+  }
+
+  /**
+   * True if this node has the LITERAL_CONTENT flag.
+   *
+   * @returns {boolean}
+   */
+  isLiteralContent() {
+    return (this.#flags & InterpolatedStringNodeFlags.LITERAL_CONTENT) !== 0;
   }
 
   /**
@@ -10304,6 +10378,15 @@ export class InterpolatedSymbolNode {
   }
 
   /**
+   * True if this node has the CONTAINS_INTERPOLATION flag.
+   *
+   * @returns {boolean}
+   */
+  isContainsInterpolation() {
+    return (this.#flags & InterpolatedSymbolNodeFlags.CONTAINS_INTERPOLATION) !== 0;
+  }
+
+  /**
    * Accept a visitor for this node.
    *
    * @param {visitors.Visitor} visitor
@@ -10352,6 +10435,9 @@ export class InterpolatedSymbolNode {
  *
  *     `foo #{bar} baz`
  *     ^^^^^^^^^^^^^^^^
+ *
+ * The `literal_content?` flag describes the command text passed to
+ * backtick. The backtick call itself is evaluated at runtime.
  */
 export class InterpolatedXStringNode {
   /**
@@ -10401,6 +10487,15 @@ export class InterpolatedXStringNode {
     this.openingLoc = openingLoc;
     this.parts = parts;
     this.closingLoc = closingLoc;
+  }
+
+  /**
+   * True if this node has the LITERAL_CONTENT flag.
+   *
+   * @returns {boolean}
+   */
+  isLiteralContent() {
+    return (this.#flags & InterpolatedXStringNodeFlags.LITERAL_CONTENT) !== 0;
   }
 
   /**
@@ -11754,6 +11849,15 @@ export class MatchLastLineNode {
    */
   isForcedUsAsciiEncoding() {
     return (this.#flags & RegularExpressionFlags.FORCED_US_ASCII_ENCODING) !== 0;
+  }
+
+  /**
+   * True if this node has the CONTAINS_INTERPOLATION flag.
+   *
+   * @returns {boolean}
+   */
+  isContainsInterpolation() {
+    return (this.#flags & RegularExpressionFlags.CONTAINS_INTERPOLATION) !== 0;
   }
 
   /**
@@ -14618,6 +14722,15 @@ export class RegularExpressionNode {
    */
   isForcedUsAsciiEncoding() {
     return (this.#flags & RegularExpressionFlags.FORCED_US_ASCII_ENCODING) !== 0;
+  }
+
+  /**
+   * True if this node has the CONTAINS_INTERPOLATION flag.
+   *
+   * @returns {boolean}
+   */
+  isContainsInterpolation() {
+    return (this.#flags & RegularExpressionFlags.CONTAINS_INTERPOLATION) !== 0;
   }
 
   /**

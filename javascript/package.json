@@ -1,6 +1,6 @@
 {
   "name": "@ruby/prism",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Prism Ruby parser",
   "type": "module",
   "main": "src/index.js",
@@ -15,5 +15,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ruby/prism.git"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
   }
 }

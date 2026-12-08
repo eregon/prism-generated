@@ -1184,6 +1184,16 @@ module Prism
       end
     end
 
+    # Retrieve the value of one of the EmbeddedStatementsNodeFlags flags.
+    #
+    #: (Symbol name) -> Integer
+    def embedded_statements_node_flag(name)
+      case name
+      when :literal_content then EmbeddedStatementsNodeFlags::LITERAL_CONTENT
+      else Kernel.raise ArgumentError, "invalid EmbeddedStatementsNodeFlags flag: #{name.inspect}"
+      end
+    end
+
     # Retrieve the value of one of the EncodingFlags flags.
     #
     #: (Symbol name) -> Integer
@@ -1215,7 +1225,28 @@ module Prism
       case name
       when :frozen then InterpolatedStringNodeFlags::FROZEN
       when :mutable then InterpolatedStringNodeFlags::MUTABLE
+      when :literal_content then InterpolatedStringNodeFlags::LITERAL_CONTENT
       else Kernel.raise ArgumentError, "invalid InterpolatedStringNodeFlags flag: #{name.inspect}"
+      end
+    end
+
+    # Retrieve the value of one of the InterpolatedSymbolNodeFlags flags.
+    #
+    #: (Symbol name) -> Integer
+    def interpolated_symbol_node_flag(name)
+      case name
+      when :contains_interpolation then InterpolatedSymbolNodeFlags::CONTAINS_INTERPOLATION
+      else Kernel.raise ArgumentError, "invalid InterpolatedSymbolNodeFlags flag: #{name.inspect}"
+      end
+    end
+
+    # Retrieve the value of one of the InterpolatedXStringNodeFlags flags.
+    #
+    #: (Symbol name) -> Integer
+    def interpolated_x_string_node_flag(name)
+      case name
+      when :literal_content then InterpolatedXStringNodeFlags::LITERAL_CONTENT
+      else Kernel.raise ArgumentError, "invalid InterpolatedXStringNodeFlags flag: #{name.inspect}"
       end
     end
 
@@ -1285,6 +1316,7 @@ module Prism
       when :forced_utf8_encoding then RegularExpressionFlags::FORCED_UTF8_ENCODING
       when :forced_binary_encoding then RegularExpressionFlags::FORCED_BINARY_ENCODING
       when :forced_us_ascii_encoding then RegularExpressionFlags::FORCED_US_ASCII_ENCODING
+      when :contains_interpolation then RegularExpressionFlags::CONTAINS_INTERPOLATION
       else Kernel.raise ArgumentError, "invalid RegularExpressionFlags flag: #{name.inspect}"
       end
     end

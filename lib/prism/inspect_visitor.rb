@@ -857,7 +857,7 @@ module Prism
     #: (EmbeddedStatementsNode node) -> void
     def visit_embedded_statements_node(node) # :nodoc:
       commands << [inspect_node("EmbeddedStatementsNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("literal_content" if node.literal_content?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       if (statements = node.statements).nil?
@@ -1391,7 +1391,7 @@ module Prism
     #: (InterpolatedMatchLastLineNode node) -> void
     def visit_interpolated_match_last_line_node(node) # :nodoc:
       commands << [inspect_node("InterpolatedMatchLastLineNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?)].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?), ("contains_interpolation" if node.contains_interpolation?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       commands << ["├── parts: (length: #{(parts = node.parts).length})\n", indent]
@@ -1409,7 +1409,7 @@ module Prism
     #: (InterpolatedRegularExpressionNode node) -> void
     def visit_interpolated_regular_expression_node(node) # :nodoc:
       commands << [inspect_node("InterpolatedRegularExpressionNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?)].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?), ("contains_interpolation" if node.contains_interpolation?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       commands << ["├── parts: (length: #{(parts = node.parts).length})\n", indent]
@@ -1427,7 +1427,7 @@ module Prism
     #: (InterpolatedStringNode node) -> void
     def visit_interpolated_string_node(node) # :nodoc:
       commands << [inspect_node("InterpolatedStringNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("frozen" if node.frozen?), ("mutable" if node.mutable?)].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("frozen" if node.frozen?), ("mutable" if node.mutable?), ("literal_content" if node.literal_content?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       commands << ["├── parts: (length: #{(parts = node.parts).length})\n", indent]
@@ -1445,7 +1445,7 @@ module Prism
     #: (InterpolatedSymbolNode node) -> void
     def visit_interpolated_symbol_node(node) # :nodoc:
       commands << [inspect_node("InterpolatedSymbolNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("contains_interpolation" if node.contains_interpolation?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       commands << ["├── parts: (length: #{(parts = node.parts).length})\n", indent]
@@ -1463,7 +1463,7 @@ module Prism
     #: (InterpolatedXStringNode node) -> void
     def visit_interpolated_x_string_node(node) # :nodoc:
       commands << [inspect_node("InterpolatedXStringNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("literal_content" if node.literal_content?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       commands << ["├── parts: (length: #{(parts = node.parts).length})\n", indent]
@@ -1619,7 +1619,7 @@ module Prism
     #: (MatchLastLineNode node) -> void
     def visit_match_last_line_node(node) # :nodoc:
       commands << [inspect_node("MatchLastLineNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?)].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?), ("contains_interpolation" if node.contains_interpolation?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       commands << ["├── content_loc: #{inspect_location(node.content_loc)}\n", indent]
@@ -2026,7 +2026,7 @@ module Prism
     #: (RegularExpressionNode node) -> void
     def visit_regular_expression_node(node) # :nodoc:
       commands << [inspect_node("RegularExpressionNode", node), indent]
-      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?)].compact
+      flags = [("newline" if node.newline?), ("static_literal" if node.static_literal?), ("ignore_case" if node.ignore_case?), ("extended" if node.extended?), ("multi_line" if node.multi_line?), ("once" if node.once?), ("euc_jp" if node.euc_jp?), ("ascii_8bit" if node.ascii_8bit?), ("windows_31j" if node.windows_31j?), ("utf_8" if node.utf_8?), ("forced_utf8_encoding" if node.forced_utf8_encoding?), ("forced_binary_encoding" if node.forced_binary_encoding?), ("forced_us_ascii_encoding" if node.forced_us_ascii_encoding?), ("contains_interpolation" if node.contains_interpolation?)].compact
       commands << ["├── flags: #{flags.empty? ? "∅" : flags.join(", ")}\n", indent]
       commands << ["├── opening_loc: #{inspect_location(node.opening_loc)}\n", indent]
       commands << ["├── content_loc: #{inspect_location(node.content_loc)}\n", indent]
