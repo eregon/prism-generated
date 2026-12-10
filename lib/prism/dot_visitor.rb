@@ -4788,6 +4788,7 @@ module Prism
     def keyword_hash_node_flags_inspect(node) # :nodoc:
       flags = [] #: Array[String]
       flags << "symbol_keys" if node.symbol_keys?
+      flags << "contains_only_splats" if node.contains_only_splats?
       flags.join(", ")
     end
 

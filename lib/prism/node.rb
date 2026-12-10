@@ -20947,6 +20947,14 @@ module Prism
       flags.anybits?(KeywordHashNodeFlags::SYMBOL_KEYS)
     end
 
+    # :category: Flags
+    # all entries are keyword splats
+    #
+    #: () -> bool
+    def contains_only_splats?
+      flags.anybits?(KeywordHashNodeFlags::CONTAINS_ONLY_SPLATS)
+    end
+
     # :call-seq:
     #   elements -> Array[AssocNode | AssocSplatNode]
     #
@@ -20964,7 +20972,7 @@ module Prism
     #: (untyped other) -> boolish
     def ===(other) # :nodoc:
       other.is_a?(KeywordHashNode) &&
-        ((flags & 7) == (other.flags & 7)) &&
+        ((flags & 15) == (other.flags & 15)) &&
         (elements.length == other.elements.length) &&
         elements.zip(other.elements).all? { |left, right| left === right }
     end
@@ -33962,6 +33970,9 @@ module Prism
   module KeywordHashNodeFlags
     # all entries are associations with literal symbol keys, including symbol text split by a heredoc
     SYMBOL_KEYS = 1 << 2
+
+    # all entries are keyword splats
+    CONTAINS_ONLY_SPLATS = 1 << 3
   end
 
   # Flags for while and until loop nodes.

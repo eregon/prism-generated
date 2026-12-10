@@ -296,7 +296,7 @@ module Prism
       when :it_parameters_node
         []
       when :keyword_hash_node
-        [FlagsField.new(:flags, [:symbol_keys?]), NodeListField.new(:elements)]
+        [FlagsField.new(:flags, [:symbol_keys?, :contains_only_splats?]), NodeListField.new(:elements)]
       when :keyword_rest_parameter_node
         [FlagsField.new(:flags, [:repeated_parameter?]), OptionalConstantField.new(:name), OptionalLocationField.new(:name_loc), LocationField.new(:operator_loc)]
       when :lambda_node

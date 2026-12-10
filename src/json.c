@@ -3536,6 +3536,11 @@ pm_dump_json(pm_buffer_t *buffer, const pm_parser_t *parser, const pm_node_t *no
                 PM_BUFFER_APPEND_LITERAL(buffer, "\"SYMBOL_KEYS\"");
                 flags++;
             }
+            if (PM_NODE_FLAG_P(cast, PM_KEYWORD_HASH_NODE_FLAGS_CONTAINS_ONLY_SPLATS)) {
+                if (flags != 0) pm_buffer_append_byte(buffer, ',');
+                PM_BUFFER_APPEND_LITERAL(buffer, "\"CONTAINS_ONLY_SPLATS\"");
+                flags++;
+            }
             pm_buffer_append_byte(buffer, ']');
 
             // Dump the elements field

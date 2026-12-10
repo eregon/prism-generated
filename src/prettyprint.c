@@ -5674,6 +5674,11 @@ prettyprint_node(pm_buffer_t *output_buffer, const pm_parser_t *parser, const pm
                     PM_BUFFER_APPEND_LITERAL(output_buffer, " symbol_keys");
                     found = true;
                 }
+                if (cast->base.flags & PM_KEYWORD_HASH_NODE_FLAGS_CONTAINS_ONLY_SPLATS) {
+                    if (found) pm_buffer_append_byte(output_buffer, ',');
+                    PM_BUFFER_APPEND_LITERAL(output_buffer, " contains_only_splats");
+                    found = true;
+                }
                 if (!found) PM_BUFFER_APPEND_LITERAL(output_buffer, " nil");
                 pm_buffer_append_byte(output_buffer, '\n');
             }

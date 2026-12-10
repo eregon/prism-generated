@@ -1256,6 +1256,7 @@ module Prism
     def keyword_hash_node_flag(name)
       case name
       when :symbol_keys then KeywordHashNodeFlags::SYMBOL_KEYS
+      when :contains_only_splats then KeywordHashNodeFlags::CONTAINS_ONLY_SPLATS
       else Kernel.raise ArgumentError, "invalid KeywordHashNodeFlags flag: #{name.inspect}"
       end
     end

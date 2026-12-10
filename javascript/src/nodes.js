@@ -91,6 +91,7 @@ export const InterpolatedXStringNodeFlags = {
  */
 export const KeywordHashNodeFlags = {
   SYMBOL_KEYS: 1 << 2,
+  CONTAINS_ONLY_SPLATS: 1 << 3,
 };
 
 /**
@@ -10743,6 +10744,15 @@ export class KeywordHashNode {
    */
   isSymbolKeys() {
     return (this.#flags & KeywordHashNodeFlags.SYMBOL_KEYS) !== 0;
+  }
+
+  /**
+   * True if this node has the CONTAINS_ONLY_SPLATS flag.
+   *
+   * @returns {boolean}
+   */
+  isContainsOnlySplats() {
+    return (this.#flags & KeywordHashNodeFlags.CONTAINS_ONLY_SPLATS) !== 0;
   }
 
   /**
