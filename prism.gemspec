@@ -2,7 +2,7 @@
 
 Gem::Specification.new do |spec|
   spec.name = "prism"
-  spec.version = "2.2.0"
+  spec.version = "2.3.0"
   spec.authors = ["Ruby developers"]
   spec.email = ["ruby-core@ruby-lang.org"]
 
@@ -22,6 +22,7 @@ Gem::Specification.new do |spec|
     "Makefile",
     "README.md",
     "config.yml",
+    "docs/ast_version.md",
     "docs/build_system.md",
     "docs/configuration.md",
     "docs/cruby_compilation.md",
