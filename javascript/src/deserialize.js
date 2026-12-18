@@ -110,9 +110,9 @@ class SerializationBuffer {
     }
   }
 
-  readStringField(flags) {
+  readStringField(flags, encoding = this.encoding) {
     if (flags === undefined) flags = 0;
-    return this.decodeString(this.readBytes(this.readVarInt()), flags);
+    return this.decodeString(this.readBytes(this.readVarInt()), flags, encoding);
   }
 
   scanConstant(constantPoolOffset, constantIndex) {
@@ -131,7 +131,7 @@ class SerializationBuffer {
     return view.getFloat64(0, LITTLE_ENDIAN);
   }
 
-  decodeString(bytes, flags) {
+  decodeString(bytes, flags, defaultEncoding = this.encoding) {
     let value, encoding, validEncoding;
 
     if ((flags & nodes.StringFlags.FORCED_BINARY_ENCODING) !== 0) {
@@ -139,7 +139,7 @@ class SerializationBuffer {
     } else if ((flags & nodes.StringFlags.FORCED_UTF8_ENCODING) !== 0) {
       encoding = "utf-8";
     } else {
-      encoding = this.encoding.toLowerCase();
+      encoding = defaultEncoding.toLowerCase();
     }
 
     const decoder = getDecoder(encoding, { fatal: true });
@@ -611,11 +611,11 @@ export function deserialize(source, array) {
     throw new Error("Invalid serialization");
   }
 
-  if (buffer.readByte() != 0) {
+  if (buffer.readByte() !== 0) {
     throw new Error("Invalid serialization (location fields must be included but are not)");
   }
 
-  // Read the file's encoding.
+  const filepathEncoding = buffer.readByte() !== 0 ? buffer.readString(buffer.readVarInt()) : undefined;
   buffer.encoding = buffer.readString(buffer.readVarInt());
 
   // Read the line that the source starts on along with the byte offset of the
@@ -2139,7 +2139,7 @@ export function deserialize(source, array) {
           const nodeID = buffer.readVarInt();
           const location = buffer.readLocation();
           const flags = buffer.readVarInt();
-          const filepath = buffer.readStringField(flags);
+          const filepath = buffer.readStringField(0, filepathEncoding);
           stack.push(new nodes.SourceFileNode(nodeID, location, flags, filepath));
           break;
         }

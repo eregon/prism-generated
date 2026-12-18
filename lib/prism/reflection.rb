@@ -69,6 +69,10 @@ module Prism
     class StringField < Field
     end
 
+    # A filepath field holds a String in the filepath encoding.
+    class FilepathField < StringField
+    end
+
     # A location field represents the location of some part of the node in the
     # source code. For example, the location of a keyword or an operator. It
     # resolves to a Prism::Location in Ruby.
@@ -390,7 +394,7 @@ module Prism
       when :source_encoding_node
         []
       when :source_file_node
-        [FlagsField.new(:flags, [:forced_utf8_encoding?, :forced_binary_encoding?, :frozen?, :mutable?]), StringField.new(:filepath)]
+        [FlagsField.new(:flags, [:forced_utf8_encoding?, :forced_binary_encoding?, :frozen?, :mutable?]), FilepathField.new(:filepath)]
       when :source_line_node
         []
       when :splat_node

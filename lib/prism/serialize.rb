@@ -294,9 +294,12 @@ module Prism
       attr_reader :io #: StringIO
       attr_reader :source #: Source
 
+      # @rbs @filepath_encoding: Encoding?
+
       #: (Source source, String serialized) -> void
       def initialize(source, serialized)
         @input = source.source.dup
+        @filepath_encoding = nil
         raise unless serialized.encoding == Encoding::BINARY
         @io = FastStringIO.new(serialized)
         @source = source
@@ -325,7 +328,8 @@ module Prism
       def load_header
         raise "Invalid serialization" if io.read(5) != "PRISM"
         raise "Invalid serialization" if (io.read(3) or raise).unpack("C3") != [MAJOR_VERSION, MINOR_VERSION, PATCH_VERSION]
-        raise "Invalid serialization (location fields must be included but are not)" if io.getbyte != 0
+        raise "Invalid serialization (location fields must be included but are not)" if load_bool
+        @filepath_encoding = Encoding.find((io.read(load_varuint) or raise)) if load_bool
       end
 
       #: () -> Encoding
@@ -2433,7 +2437,7 @@ module Prism
               node_id = load_varuint
               location = load_location(freeze)
               flags = load_varuint
-              field_filepath = load_string(encoding)
+              field_filepath = load_string(@filepath_encoding || encoding)
               value = SourceFileNode.new(source, node_id, location, flags, field_filepath)
               value.freeze if freeze
               stack << value
@@ -4239,7 +4243,7 @@ module Prism
               node_id = load_varuint
               location = load_location(freeze)
               flags = load_varuint
-              field_filepath = load_string(encoding)
+              field_filepath = load_string(@filepath_encoding || encoding)
               value = SourceFileNode.new(source, node_id, location, flags, field_filepath)
               value.freeze if freeze
               value

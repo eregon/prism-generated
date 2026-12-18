@@ -296,7 +296,7 @@ pm_ast_constant(const pm_constant_t *constant, rb_encoding *encoding) {
 }
 
 VALUE
-pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encoding, VALUE source, bool freeze) {
+pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encoding, rb_encoding *filepath_encoding, VALUE source, bool freeze) {
     size_t constants_size = pm_parser_constants_size(parser);
     VALUE constants = rb_ary_new_capa((long) constants_size);
 
@@ -1149,7 +1149,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismAliasGlobalVariableNode);
@@ -1184,7 +1184,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismAliasMethodNode);
@@ -1219,7 +1219,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismAlternationPatternNode);
@@ -1254,7 +1254,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismAndNode);
@@ -1320,11 +1320,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[4]);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismArrayNode);
@@ -1375,11 +1375,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[7]);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(10, argv, rb_cPrismArrayPatternNode);
@@ -1414,7 +1414,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->operator_loc.length == 0 ? Qnil : pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismAssocNode);
@@ -1445,7 +1445,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismAssocSplatNode);
@@ -1472,7 +1472,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -1500,7 +1500,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // begin_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = cast->begin_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->begin_keyword_loc.start, cast->begin_keyword_loc.length, source, freeze);
 
                     // statements
@@ -1520,7 +1520,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[8] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = cast->end_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(10, argv, rb_cPrismBeginNode);
@@ -1551,7 +1551,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismBlockArgumentNode);
@@ -1578,7 +1578,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -1606,7 +1606,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // locals
-#line 238 "prism/templates/ext/prism/api_node.c.erb"
+#line 241 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = rb_ary_new_capa(cast->locals.size);
                     for (size_t index = 0; index < cast->locals.size; index++) {
                         PRISM_ASSERT(cast->locals.ids[index] != 0);
@@ -1623,11 +1623,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismBlockNode);
@@ -1657,11 +1657,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = cast->name == 0 ? Qnil : RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->name_loc.length == 0 ? Qnil : pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismBlockParameterNode);
@@ -1700,11 +1700,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismBlockParametersNode);
@@ -1735,7 +1735,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismBreakNode);
@@ -1766,25 +1766,25 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->call_operator_loc.length == 0 ? Qnil : pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // message_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->message_loc.length == 0 ? Qnil : pm_location_new(cast->message_loc.start, cast->message_loc.length, source, freeze);
 
                     // read_name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->read_name != 0);
                     argv[7] = RARRAY_AREF(constants, pm_constant_id_index(cast->read_name));
 
                     // write_name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->write_name != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->write_name));
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -1819,20 +1819,20 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->call_operator_loc.length == 0 ? Qnil : pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[6] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // message_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->message_loc.length == 0 ? Qnil : pm_location_new(cast->message_loc.start, cast->message_loc.length, source, freeze);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // arguments
@@ -1840,11 +1840,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[9] = rb_ary_pop(value_stack);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[10] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // equal_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[11] = cast->equal_loc.length == 0 ? Qnil : pm_location_new(cast->equal_loc.start, cast->equal_loc.length, source, freeze);
 
                     // block
@@ -1879,30 +1879,30 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->call_operator_loc.length == 0 ? Qnil : pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // message_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->message_loc.length == 0 ? Qnil : pm_location_new(cast->message_loc.start, cast->message_loc.length, source, freeze);
 
                     // read_name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->read_name != 0);
                     argv[7] = RARRAY_AREF(constants, pm_constant_id_index(cast->read_name));
 
                     // write_name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->write_name != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->write_name));
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[9] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[10] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -1937,25 +1937,25 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->call_operator_loc.length == 0 ? Qnil : pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // message_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->message_loc.length == 0 ? Qnil : pm_location_new(cast->message_loc.start, cast->message_loc.length, source, freeze);
 
                     // read_name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->read_name != 0);
                     argv[7] = RARRAY_AREF(constants, pm_constant_id_index(cast->read_name));
 
                     // write_name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->write_name != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->write_name));
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -1990,16 +1990,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[6] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // message_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->message_loc.start, cast->message_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismCallTargetNode);
@@ -2034,7 +2034,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismCapturePatternNode);
@@ -2077,11 +2077,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // case_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->case_keyword_loc.start, cast->case_keyword_loc.length, source, freeze);
 
                     // end_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismCaseMatchNode);
@@ -2124,11 +2124,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // case_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->case_keyword_loc.start, cast->case_keyword_loc.length, source, freeze);
 
                     // end_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismCaseNode);
@@ -2155,7 +2155,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // locals
-#line 238 "prism/templates/ext/prism/api_node.c.erb"
+#line 241 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = rb_ary_new_capa(cast->locals.size);
                     for (size_t index = 0; index < cast->locals.size; index++) {
                         PRISM_ASSERT(cast->locals.ids[index] != 0);
@@ -2164,7 +2164,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[4]);
 
                     // class_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->class_keyword_loc.start, cast->class_keyword_loc.length, source, freeze);
 
                     // constant_path
@@ -2172,7 +2172,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // inheritance_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->inheritance_operator_loc.length == 0 ? Qnil : pm_location_new(cast->inheritance_operator_loc.start, cast->inheritance_operator_loc.length, source, freeze);
 
                     // superclass
@@ -2184,11 +2184,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[9] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[10] = pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[11] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -2216,16 +2216,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -2256,16 +2256,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -2273,7 +2273,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
@@ -2301,16 +2301,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -2341,7 +2341,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -2369,7 +2369,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -2397,12 +2397,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // value
@@ -2410,7 +2410,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismClassVariableWriteNode);
@@ -2437,16 +2437,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -2477,16 +2477,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -2494,7 +2494,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
@@ -2522,16 +2522,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -2566,7 +2566,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -2604,11 +2604,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = cast->name == 0 ? Qnil : RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // delimiter_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->delimiter_loc.start, cast->delimiter_loc.length, source, freeze);
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismConstantPathNode);
@@ -2639,7 +2639,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -2647,7 +2647,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[7] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
@@ -2679,7 +2679,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -2717,11 +2717,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = cast->name == 0 ? Qnil : RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // delimiter_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->delimiter_loc.start, cast->delimiter_loc.length, source, freeze);
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismConstantPathTargetNode);
@@ -2752,7 +2752,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -2783,7 +2783,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -2811,7 +2811,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -2839,12 +2839,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // value
@@ -2852,7 +2852,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismConstantWriteNode);
@@ -2879,12 +2879,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // receiver
@@ -2900,7 +2900,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[8] = rb_ary_pop(value_stack);
 
                     // locals
-#line 238 "prism/templates/ext/prism/api_node.c.erb"
+#line 241 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = rb_ary_new_capa(cast->locals.size);
                     for (size_t index = 0; index < cast->locals.size; index++) {
                         PRISM_ASSERT(cast->locals.ids[index] != 0);
@@ -2909,27 +2909,27 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[9]);
 
                     // def_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[10] = pm_location_new(cast->def_keyword_loc.start, cast->def_keyword_loc.length, source, freeze);
 
                     // operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[11] = cast->operator_loc.length == 0 ? Qnil : pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // lparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[12] = cast->lparen_loc.length == 0 ? Qnil : pm_location_new(cast->lparen_loc.start, cast->lparen_loc.length, source, freeze);
 
                     // rparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[13] = cast->rparen_loc.length == 0 ? Qnil : pm_location_new(cast->rparen_loc.start, cast->rparen_loc.length, source, freeze);
 
                     // equal_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[14] = cast->equal_loc.length == 0 ? Qnil : pm_location_new(cast->equal_loc.start, cast->equal_loc.length, source, freeze);
 
                     // end_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[15] = cast->end_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(16, argv, rb_cPrismDefNode);
@@ -2956,7 +2956,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // lparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = cast->lparen_loc.length == 0 ? Qnil : pm_location_new(cast->lparen_loc.start, cast->lparen_loc.length, source, freeze);
 
                     // value
@@ -2964,11 +2964,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // rparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->rparen_loc.length == 0 ? Qnil : pm_location_new(cast->rparen_loc.start, cast->rparen_loc.length, source, freeze);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismDefinedNode);
@@ -2995,7 +2995,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // else_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->else_keyword_loc.start, cast->else_keyword_loc.length, source, freeze);
 
                     // statements
@@ -3003,7 +3003,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->end_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismElseNode);
@@ -3030,7 +3030,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // statements
@@ -3038,7 +3038,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismEmbeddedStatementsNode);
@@ -3065,7 +3065,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // variable
@@ -3096,7 +3096,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // ensure_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->ensure_keyword_loc.start, cast->ensure_keyword_loc.length, source, freeze);
 
                     // statements
@@ -3104,7 +3104,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismEnsureNode);
@@ -3199,11 +3199,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(10, argv, rb_cPrismFindPatternNode);
@@ -3238,7 +3238,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismFlipFlopNode);
@@ -3265,7 +3265,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // value
-#line 261 "prism/templates/ext/prism/api_node.c.erb"
+#line 264 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = DBL2NUM(cast->value);
 
                     VALUE value = rb_class_new_instance(5, argv, rb_cPrismFloatNode);
@@ -3304,19 +3304,19 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // for_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->for_keyword_loc.start, cast->for_keyword_loc.length, source, freeze);
 
                     // in_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->in_keyword_loc.start, cast->in_keyword_loc.length, source, freeze);
 
                     // do_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = cast->do_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->do_keyword_loc.start, cast->do_keyword_loc.length, source, freeze);
 
                     // end_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[10] = pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(11, argv, rb_cPrismForNode);
@@ -3387,7 +3387,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // block
@@ -3418,16 +3418,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -3458,16 +3458,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -3475,7 +3475,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
@@ -3503,16 +3503,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -3543,7 +3543,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -3571,7 +3571,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -3599,12 +3599,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // value
@@ -3612,7 +3612,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismGlobalVariableWriteNode);
@@ -3639,7 +3639,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // elements
@@ -3651,7 +3651,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismHashNode);
@@ -3694,11 +3694,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismHashPatternNode);
@@ -3725,7 +3725,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // if_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = cast->if_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->if_keyword_loc.start, cast->if_keyword_loc.length, source, freeze);
 
                     // predicate
@@ -3733,7 +3733,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // then_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->then_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->then_keyword_loc.start, cast->then_keyword_loc.length, source, freeze);
 
                     // statements
@@ -3745,7 +3745,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[8] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = cast->end_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(10, argv, rb_cPrismIfNode);
@@ -3854,11 +3854,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // in_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->in_keyword_loc.start, cast->in_keyword_loc.length, source, freeze);
 
                     // then_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->then_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->then_keyword_loc.start, cast->then_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismInNode);
@@ -3889,11 +3889,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->call_operator_loc.length == 0 ? Qnil : pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // arguments
@@ -3901,7 +3901,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // block
@@ -3909,7 +3909,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[9] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[10] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -3944,11 +3944,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->call_operator_loc.length == 0 ? Qnil : pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // arguments
@@ -3956,7 +3956,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // block
@@ -3964,12 +3964,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[9] = rb_ary_pop(value_stack);
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[10] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[11] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -4004,11 +4004,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // call_operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->call_operator_loc.length == 0 ? Qnil : pm_location_new(cast->call_operator_loc.start, cast->call_operator_loc.length, source, freeze);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // arguments
@@ -4016,7 +4016,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // block
@@ -4024,7 +4024,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[9] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[10] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -4059,7 +4059,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // arguments
@@ -4067,7 +4067,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // block
@@ -4098,16 +4098,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -4138,16 +4138,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -4155,7 +4155,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
@@ -4183,16 +4183,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -4223,7 +4223,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -4251,7 +4251,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -4279,12 +4279,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // value
@@ -4292,7 +4292,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismInstanceVariableWriteNode);
@@ -4319,7 +4319,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // value
-#line 258 "prism/templates/ext/prism/api_node.c.erb"
+#line 261 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_integer_new(&cast->value);
 
                     VALUE value = rb_class_new_instance(5, argv, rb_cPrismIntegerNode);
@@ -4346,7 +4346,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // parts
@@ -4358,7 +4358,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismInterpolatedMatchLastLineNode);
@@ -4385,7 +4385,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // parts
@@ -4397,7 +4397,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismInterpolatedRegularExpressionNode);
@@ -4424,7 +4424,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // parts
@@ -4436,7 +4436,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismInterpolatedStringNode);
@@ -4463,7 +4463,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // parts
@@ -4475,7 +4475,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismInterpolatedSymbolNode);
@@ -4502,7 +4502,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // parts
@@ -4514,7 +4514,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismInterpolatedXStringNode);
@@ -4619,11 +4619,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = cast->name == 0 ? Qnil : RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->name_loc.length == 0 ? Qnil : pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismKeywordRestParameterNode);
@@ -4650,7 +4650,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // locals
-#line 238 "prism/templates/ext/prism/api_node.c.erb"
+#line 241 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = rb_ary_new_capa(cast->locals.size);
                     for (size_t index = 0; index < cast->locals.size; index++) {
                         PRISM_ASSERT(cast->locals.ids[index] != 0);
@@ -4659,15 +4659,15 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[4]);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // parameters
@@ -4702,11 +4702,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -4714,12 +4714,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[7] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // depth
-#line 255 "prism/templates/ext/prism/api_node.c.erb"
+#line 258 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = ULONG2NUM(cast->depth);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismLocalVariableAndWriteNode);
@@ -4746,11 +4746,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // binary_operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->binary_operator_loc.start, cast->binary_operator_loc.length, source, freeze);
 
                     // value
@@ -4758,17 +4758,17 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[7] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // binary_operator
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->binary_operator != 0);
                     argv[8] = RARRAY_AREF(constants, pm_constant_id_index(cast->binary_operator));
 
                     // depth
-#line 255 "prism/templates/ext/prism/api_node.c.erb"
+#line 258 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = ULONG2NUM(cast->depth);
 
                     VALUE value = rb_class_new_instance(10, argv, rb_cPrismLocalVariableOperatorWriteNode);
@@ -4795,11 +4795,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -4807,12 +4807,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[7] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // depth
-#line 255 "prism/templates/ext/prism/api_node.c.erb"
+#line 258 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = ULONG2NUM(cast->depth);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismLocalVariableOrWriteNode);
@@ -4839,12 +4839,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // depth
-#line 255 "prism/templates/ext/prism/api_node.c.erb"
+#line 258 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = ULONG2NUM(cast->depth);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismLocalVariableReadNode);
@@ -4871,12 +4871,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // depth
-#line 255 "prism/templates/ext/prism/api_node.c.erb"
+#line 258 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = ULONG2NUM(cast->depth);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismLocalVariableTargetNode);
@@ -4903,16 +4903,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // depth
-#line 255 "prism/templates/ext/prism/api_node.c.erb"
+#line 258 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = ULONG2NUM(cast->depth);
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // value
@@ -4920,7 +4920,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismLocalVariableWriteNode);
@@ -4947,19 +4947,19 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // content_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->content_loc.start, cast->content_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // unescaped
-#line 229 "prism/templates/ext/prism/api_node.c.erb"
+#line 232 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_string_new(&cast->unescaped, encoding);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismMatchLastLineNode);
@@ -4994,7 +4994,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismMatchPredicateNode);
@@ -5029,7 +5029,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismMatchRequiredNode);
@@ -5091,7 +5091,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // locals
-#line 238 "prism/templates/ext/prism/api_node.c.erb"
+#line 241 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = rb_ary_new_capa(cast->locals.size);
                     for (size_t index = 0; index < cast->locals.size; index++) {
                         PRISM_ASSERT(cast->locals.ids[index] != 0);
@@ -5100,7 +5100,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[4]);
 
                     // module_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->module_keyword_loc.start, cast->module_keyword_loc.length, source, freeze);
 
                     // constant_path
@@ -5112,11 +5112,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[9] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -5164,11 +5164,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[6]);
 
                     // lparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->lparen_loc.length == 0 ? Qnil : pm_location_new(cast->lparen_loc.start, cast->lparen_loc.length, source, freeze);
 
                     // rparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = cast->rparen_loc.length == 0 ? Qnil : pm_location_new(cast->rparen_loc.start, cast->rparen_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(9, argv, rb_cPrismMultiTargetNode);
@@ -5215,15 +5215,15 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[6]);
 
                     // lparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->lparen_loc.length == 0 ? Qnil : pm_location_new(cast->lparen_loc.start, cast->lparen_loc.length, source, freeze);
 
                     // rparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = cast->rparen_loc.length == 0 ? Qnil : pm_location_new(cast->rparen_loc.start, cast->rparen_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -5258,7 +5258,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismNextNode);
@@ -5307,11 +5307,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismNoBlockParameterNode);
@@ -5338,11 +5338,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismNoKeywordsParameterNode);
@@ -5369,7 +5369,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // maximum
-#line 252 "prism/templates/ext/prism/api_node.c.erb"
+#line 255 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = UINT2NUM(cast->maximum);
 
                     VALUE value = rb_class_new_instance(5, argv, rb_cPrismNumberedParametersNode);
@@ -5396,7 +5396,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // number
-#line 255 "prism/templates/ext/prism/api_node.c.erb"
+#line 258 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = ULONG2NUM(cast->number);
 
                     VALUE value = rb_class_new_instance(5, argv, rb_cPrismNumberedReferenceReadNode);
@@ -5423,12 +5423,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // value
@@ -5459,16 +5459,16 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // value
@@ -5507,7 +5507,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismOrNode);
@@ -5605,11 +5605,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismParenthesesNode);
@@ -5640,15 +5640,15 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // lparen_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->lparen_loc.start, cast->lparen_loc.length, source, freeze);
 
                     // rparen_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->rparen_loc.start, cast->rparen_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismPinnedExpressionNode);
@@ -5679,7 +5679,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismPinnedVariableNode);
@@ -5710,15 +5710,15 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismPostExecutionNode);
@@ -5749,15 +5749,15 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismPreExecutionNode);
@@ -5784,7 +5784,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // locals
-#line 238 "prism/templates/ext/prism/api_node.c.erb"
+#line 241 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = rb_ary_new_capa(cast->locals.size);
                     for (size_t index = 0; index < cast->locals.size; index++) {
                         PRISM_ASSERT(cast->locals.ids[index] != 0);
@@ -5828,7 +5828,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismRangeNode);
@@ -5855,11 +5855,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // numerator
-#line 258 "prism/templates/ext/prism/api_node.c.erb"
+#line 261 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_integer_new(&cast->numerator);
 
                     // denominator
-#line 258 "prism/templates/ext/prism/api_node.c.erb"
+#line 261 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_integer_new(&cast->denominator);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismRationalNode);
@@ -5908,19 +5908,19 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // content_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->content_loc.start, cast->content_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // unescaped
-#line 229 "prism/templates/ext/prism/api_node.c.erb"
+#line 232 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_string_new(&cast->unescaped, encoding);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismRegularExpressionNode);
@@ -5947,12 +5947,12 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismRequiredKeywordParameterNode);
@@ -5979,7 +5979,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // name
-#line 232 "prism/templates/ext/prism/api_node.c.erb"
+#line 235 "prism/templates/ext/prism/api_node.c.erb"
                     PRISM_ASSERT(cast->name != 0);
                     argv[4] = RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
@@ -6011,7 +6011,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = rb_ary_pop(value_stack);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // rescue_expression
@@ -6042,7 +6042,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // exceptions
@@ -6054,7 +6054,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // operator_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->operator_loc.length == 0 ? Qnil : pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // reference
@@ -6062,7 +6062,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[7] = rb_ary_pop(value_stack);
 
                     // then_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[8] = cast->then_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->then_keyword_loc.start, cast->then_keyword_loc.length, source, freeze);
 
                     // statements
@@ -6100,11 +6100,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[4] = cast->name == 0 ? Qnil : RARRAY_AREF(constants, pm_constant_id_index(cast->name));
 
                     // name_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->name_loc.length == 0 ? Qnil : pm_location_new(cast->name_loc.start, cast->name_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(7, argv, rb_cPrismRestParameterNode);
@@ -6153,7 +6153,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // arguments
@@ -6232,7 +6232,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // locals
-#line 238 "prism/templates/ext/prism/api_node.c.erb"
+#line 241 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = rb_ary_new_capa(cast->locals.size);
                     for (size_t index = 0; index < cast->locals.size; index++) {
                         PRISM_ASSERT(cast->locals.ids[index] != 0);
@@ -6241,11 +6241,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[4]);
 
                     // class_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->class_keyword_loc.start, cast->class_keyword_loc.length, source, freeze);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // expression
@@ -6257,7 +6257,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[8] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(10, argv, rb_cPrismSingletonClassNode);
@@ -6307,7 +6307,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
 
                     // filepath
 #line 229 "prism/templates/ext/prism/api_node.c.erb"
-                    argv[4] = pm_string_new(&cast->filepath, encoding);
+                    argv[4] = pm_string_new(&cast->filepath, filepath_encoding ? filepath_encoding : encoding);
 
                     VALUE value = rb_class_new_instance(5, argv, rb_cPrismSourceFileNode);
                     if (freeze) rb_obj_freeze(value);
@@ -6355,7 +6355,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // operator_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->operator_loc.start, cast->operator_loc.length, source, freeze);
 
                     // expression
@@ -6417,19 +6417,19 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // content_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->content_loc.start, cast->content_loc.length, source, freeze);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // unescaped
-#line 229 "prism/templates/ext/prism/api_node.c.erb"
+#line 232 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_string_new(&cast->unescaped, encoding);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismStringNode);
@@ -6456,11 +6456,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // lparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->lparen_loc.length == 0 ? Qnil : pm_location_new(cast->lparen_loc.start, cast->lparen_loc.length, source, freeze);
 
                     // arguments
@@ -6468,7 +6468,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // rparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->rparen_loc.length == 0 ? Qnil : pm_location_new(cast->rparen_loc.start, cast->rparen_loc.length, source, freeze);
 
                     // block
@@ -6499,19 +6499,19 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = cast->opening_loc.length == 0 ? Qnil : pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // content_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->content_loc.start, cast->content_loc.length, source, freeze);
 
                     // closing_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->closing_loc.length == 0 ? Qnil : pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // unescaped
-#line 229 "prism/templates/ext/prism/api_node.c.erb"
+#line 232 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_string_new(&cast->unescaped, encoding);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismSymbolNode);
@@ -6568,7 +6568,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[4]);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(6, argv, rb_cPrismUndefNode);
@@ -6595,7 +6595,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // unless_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->unless_keyword_loc.start, cast->unless_keyword_loc.length, source, freeze);
 
                     // predicate
@@ -6603,7 +6603,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[5] = rb_ary_pop(value_stack);
 
                     // then_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->then_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->then_keyword_loc.start, cast->then_keyword_loc.length, source, freeze);
 
                     // statements
@@ -6615,7 +6615,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[8] = rb_ary_pop(value_stack);
 
                     // end_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[9] = cast->end_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(10, argv, rb_cPrismUnlessNode);
@@ -6642,15 +6642,15 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // until_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->until_keyword_loc.start, cast->until_keyword_loc.length, source, freeze);
 
                     // do_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->do_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->do_keyword_loc.start, cast->do_keyword_loc.length, source, freeze);
 
                     // end_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->end_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     // predicate
@@ -6685,7 +6685,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // when_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->when_keyword_loc.start, cast->when_keyword_loc.length, source, freeze);
 
                     // conditions
@@ -6697,7 +6697,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     if (freeze) rb_obj_freeze(argv[5]);
 
                     // then_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->then_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->then_keyword_loc.start, cast->then_keyword_loc.length, source, freeze);
 
                     // statements
@@ -6728,15 +6728,15 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // while_keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->while_keyword_loc.start, cast->while_keyword_loc.length, source, freeze);
 
                     // do_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->do_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->do_keyword_loc.start, cast->do_keyword_loc.length, source, freeze);
 
                     // end_keyword_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = cast->end_keyword_loc.length == 0 ? Qnil : pm_location_new(cast->end_keyword_loc.start, cast->end_keyword_loc.length, source, freeze);
 
                     // predicate
@@ -6771,19 +6771,19 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // opening_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->opening_loc.start, cast->opening_loc.length, source, freeze);
 
                     // content_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = pm_location_new(cast->content_loc.start, cast->content_loc.length, source, freeze);
 
                     // closing_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[6] = pm_location_new(cast->closing_loc.start, cast->closing_loc.length, source, freeze);
 
                     // unescaped
-#line 229 "prism/templates/ext/prism/api_node.c.erb"
+#line 232 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = pm_string_new(&cast->unescaped, encoding);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismXStringNode);
@@ -6810,11 +6810,11 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[3] = ULONG2NUM(node->flags);
 
                     // keyword_loc
-#line 246 "prism/templates/ext/prism/api_node.c.erb"
+#line 249 "prism/templates/ext/prism/api_node.c.erb"
                     argv[4] = pm_location_new(cast->keyword_loc.start, cast->keyword_loc.length, source, freeze);
 
                     // lparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[5] = cast->lparen_loc.length == 0 ? Qnil : pm_location_new(cast->lparen_loc.start, cast->lparen_loc.length, source, freeze);
 
                     // arguments
@@ -6822,7 +6822,7 @@ pm_ast_new(const pm_parser_t *parser, const pm_node_t *node, rb_encoding *encodi
                     argv[6] = rb_ary_pop(value_stack);
 
                     // rparen_loc
-#line 249 "prism/templates/ext/prism/api_node.c.erb"
+#line 252 "prism/templates/ext/prism/api_node.c.erb"
                     argv[7] = cast->rparen_loc.length == 0 ? Qnil : pm_location_new(cast->rparen_loc.start, cast->rparen_loc.length, source, freeze);
 
                     VALUE value = rb_class_new_instance(8, argv, rb_cPrismYieldNode);
